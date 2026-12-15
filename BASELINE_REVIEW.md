@@ -1,6 +1,6 @@
-# Baseline candidate for review
+# Approved NetRevive baseline
 
-Captured from the live CHR REST API on 2026-12-15 at 14:20 UTC. Local SQLite snapshot **#1**; all 12 configuration checks passed. This is a **candidate**, not the approved baseline. The local database is ignored by Git; this document contains no credentials.
+Originally captured from the live CHR REST API on 2026-12-15 at 14:20 UTC as candidate **#1**. After the student's explicit approval, a fresh live read at 14:48 UTC matched all selected values and passed all 12 configuration checks. That read is local SQLite snapshot **#2**, the approved baseline. The local database is ignored by Git; this document contains no credentials.
 
 | Managed fault | Selected RouterOS record | Expected healthy setting |
 | --- | --- | --- |
@@ -13,4 +13,4 @@ Guardrails recorded for identity checks: WAN `ether1` MAC `08:00:27:AE:B8:98`; m
 
 **What the checks prove:** the captured configuration matches the verified lab layout. Earlier live Ubuntu tests confirmed DHCP lease, gateway ping, external IP ping and DNS resolution. This capture itself did not run client tests, and leases or DNS caches can outlast a configuration change.
 
-**Approval boundary:** [AGENTS.md](AGENTS.md) and the project plan require explicit student approval before promoting a healthy snapshot to the baseline. A subsequent live REST check matched every selected value in this candidate (12/12 checks), and independent Windows management ping passed 4/4. The phrase “ok continue” was judged ambiguous by automatic approval review, so a proposed promotion command was rejected before execution. No baseline row exists yet; automation mode is `monitor_only`, and emergency stop is available as a stored setting. A clear approval should be followed by another live recapture, comparison with this review, and promotion of only that latest healthy snapshot. Recovery credentials and automatic repair remain separate later work.
+**Approval and limits:** The student explicitly approved the reviewed settings, including the DNS offer `1.1.1.1`, by replying “ok i approve” after the baseline approval request. A fresh live read matched candidate #1 and was promoted as approved snapshot #2 at 2026-12-15 14:48:38 UTC. Windows management ping passed 4/4. A subsequent live monitor pass reported router reachability and healthy selected configuration with zero incidents. It did not test current Ubuntu client connectivity. Automation mode remains `monitor_only`; recovery credentials and automatic repair are separate later work. Any replacement baseline still requires fresh explicit approval.

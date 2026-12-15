@@ -46,16 +46,16 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 ## Phase 5 — SQLite and baseline
 
 - [x] Create parameterized SQLite schema for incidents, snapshots, approved baseline, settings, and verification. Default mode is monitor only.
-- [ ] Promote a live healthy snapshot only after explicit student review and approval. Sanitized snapshot capture, checks, and a managed field diff function are implemented; candidate #1 is pending review.
+- [x] Promote a live healthy snapshot only after explicit student review and approval. Candidate #1 was reviewed and explicitly approved; fresh matching live snapshot #2 is the approved baseline. Automatic recovery remains off.
 
-**Gate/tests:** eighteen focused/mock tests passed; live candidate #1 passed 12 configuration checks, contains no REST credential, and has not been approved. A subsequent read-only live recheck matched every selected resource and Windows management ping passed 4/4. Client connectivity is a separate earlier test, not part of this capture or recheck.
+**Gate/tests:** 21 focused/mock tests passed. Fresh live snapshot #2 matched the reviewed candidate and passed 12/12 configuration checks; independent Windows management ping passed 4/4. Database readback confirmed the approved pointer to #2 and monitor-only mode. The live monitor then reported reachable, configuration healthy and zero incidents. Client connectivity is a separate earlier test, not part of this capture or monitor pass.
 
 ## Phase 6 — detection and controlled recovery
 
 - [ ] Implement four resource-specific comparisons and manual repair operations.
 - [ ] Add monitor-only default, opt-in auto mode, pause/resume, emergency stop, bounded retries, cooldown and incident deduplication.
 
-Read-only comparisons for the four supported faults and SQLite observation incidents are implemented; mocked tests pass. `netrevive.monitor` refuses to classify a live router until a baseline is approved. Repeated faults are deduplicated; incomplete or blocked reads do not resolve incidents. Manual repairs and safety controls remain open.
+Read-only comparisons for the four supported faults and SQLite observation incidents are implemented; mocked tests pass. `netrevive.monitor` now compares against approved baseline #2. Repeated faults are deduplicated; incomplete or blocked reads do not resolve incidents. Manual repairs and safety controls remain open.
 
 **Gate/tests:** mocked edge cases and real controlled configuration faults; WAN/management untouched.
 
@@ -92,4 +92,4 @@ Read-only comparisons for the four supported faults and SQLite observation incid
 
 ## Pending decisions
 
-Unambiguous explicit approval of the reviewable baseline candidate and DNS offer `1.1.1.1`; independent client verification mechanism for recovery; HTTPS certificate approach; dashboard authorization design.
+Independent client verification mechanism for recovery; HTTPS certificate approach; dashboard authorization design. Any new write-scoped RouterOS account or live fault injection requires a separate reviewed step.

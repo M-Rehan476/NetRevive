@@ -2,7 +2,7 @@
 
 Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
 
-**Current state:** the isolated two-VM lab is running and tested. A Windows Python read-only RouterOS REST probe works against the real CHR. SQLite stores a sanitized live snapshot candidate, but no baseline has been approved. Read-only fault detection and incident tracking are coded and tested with constructed responses; the live monitor stops until baseline approval. Automatic recovery and the dashboard are future phases; the current tools do not repair anything.
+**Current state:** the isolated two-VM lab is running and tested. A Windows Python read-only RouterOS REST probe works against the real CHR. SQLite snapshot #2 is the explicitly approved healthy baseline. Read-only fault detection and incident tracking are coded and tested with constructed responses; a live monitor pass reported reachable, healthy configuration with zero incidents. Automatic recovery and the dashboard are future phases; the current tools do not repair anything.
 
 ## Verified lab
 
@@ -26,7 +26,7 @@ From **Windows PowerShell** in this project directory, after both VirtualBox VMs
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-The probe reads identity, resource usage, interfaces, addresses, DHCP, DNS, NAT and routes from RouterOS REST. It prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into an ignored local `netrevive.sqlite3` database and prints configuration checks. It does not test client connectivity or approve a baseline. The monitor command refuses detection while the baseline is unapproved; after approval it will make one read-only comparison and record deduplicated observation incidents, without repairs or client tests. See [BASELINE_REVIEW.md](BASELINE_REVIEW.md) for the current candidate. `.env` contains the local dedicated account and is ignored by Git; `.env.example` describes the required fields. The Python environment uses the pinned [requirements.txt](requirements.txt). Recreate it on another Windows machine with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
+The probe reads identity, resource usage, interfaces, addresses, DHCP, DNS, NAT and routes from RouterOS REST. It prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into an ignored local `netrevive.sqlite3` database and prints configuration checks; capture alone never approves a baseline. The monitor command makes one read-only comparison against approved snapshot #2 and records deduplicated observation incidents, without repairs or client tests. See [BASELINE_REVIEW.md](BASELINE_REVIEW.md) for the approved values. `.env` contains the local dedicated account and is ignored by Git; `.env.example` describes the required fields. The Python environment uses the pinned [requirements.txt](requirements.txt). Recreate it on another Windows machine with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Planned application
 
