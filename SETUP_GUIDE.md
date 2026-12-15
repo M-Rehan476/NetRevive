@@ -160,7 +160,7 @@ The project-local Python environment was created with the existing Python 3.12.1
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-Expected from the verified lab: Router `CHR`, RouterOS `7.24.8 (long-term)`, live uptime/CPU/memory, resource counts, `Live read-only REST probe completed`, and `3 passed` for the focused mock tests. The probe performs no writes. `.env.example` lists the needed settings; copy it to `.env` only when reproducing and create a dedicated account on that router. `.env`, `.venv`, downloads and VMs are ignored by Git. The project Git repository was initialized, but no commit has been made yet.
+Expected from the verified lab: Router `CHR`, RouterOS `7.24.8 (long-term)`, live uptime/CPU/memory, resource counts, `Live read-only REST probe completed`, and `3 passed` for the focused mock tests. The probe performs no writes. `.env.example` lists the needed settings; copy it to `.env` only when reproducing and create a dedicated account on that router. `.env`, `.venv`, downloads and VMs are ignored by Git. The project has a local initial commit and has not been pushed.
 
 Future **VS Code PowerShell terminal** commands after Phase 2/3, from `D:\SNA LAB PROJECT`:
 
