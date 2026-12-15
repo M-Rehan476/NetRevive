@@ -48,12 +48,14 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 - [x] Create parameterized SQLite schema for incidents, snapshots, approved baseline, settings, and verification. Default mode is monitor only.
 - [ ] Promote a live healthy snapshot only after explicit student review and approval. Sanitized snapshot capture, checks, and a managed field diff function are implemented; candidate #1 is pending review.
 
-**Gate/tests:** seven focused tests passed; live candidate #1 passed 12 configuration checks, contains no REST credential, and has not been approved. Client connectivity is a separate earlier test, not part of this capture.
+**Gate/tests:** eighteen focused/mock tests passed; live candidate #1 passed 12 configuration checks, contains no REST credential, and has not been approved. A subsequent read-only live recheck matched every selected resource and Windows management ping passed 4/4. Client connectivity is a separate earlier test, not part of this capture or recheck.
 
 ## Phase 6 — detection and controlled recovery
 
 - [ ] Implement four resource-specific comparisons and manual repair operations.
 - [ ] Add monitor-only default, opt-in auto mode, pause/resume, emergency stop, bounded retries, cooldown and incident deduplication.
+
+Read-only comparisons for the four supported faults are implemented and mocked tests pass. `netrevive.monitor` refuses to classify a live router until a baseline is approved. Manual repairs, incident persistence, and safety controls remain open.
 
 **Gate/tests:** mocked edge cases and real controlled configuration faults; WAN/management untouched.
 
@@ -90,4 +92,4 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 
 ## Pending decisions
 
-Explicit approval of the reviewable baseline candidate and DNS offer `1.1.1.1`; independent client verification mechanism for recovery; HTTPS certificate approach; dashboard authorization design.
+Unambiguous explicit approval of the reviewable baseline candidate and DNS offer `1.1.1.1`; independent client verification mechanism for recovery; HTTPS certificate approach; dashboard authorization design.

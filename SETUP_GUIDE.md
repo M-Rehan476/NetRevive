@@ -160,7 +160,7 @@ The project-local Python environment was created with the existing Python 3.12.1
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-Expected from the verified lab: Router `CHR`, RouterOS `7.24.8 (long-term)`, live uptime/CPU/memory, resource counts, `Live read-only REST probe completed`, and `3 passed` for the focused mock tests. The probe performs no writes. `.env.example` lists the needed settings; copy it to `.env` only when reproducing and create a dedicated account on that router. `.env`, `.venv`, downloads and VMs are ignored by Git. The project has a local initial commit and has not been pushed.
+Expected from the verified lab: Router `CHR`, RouterOS `7.24.8 (long-term)`, live uptime/CPU/memory, resource counts, and `Live read-only REST probe completed`. The current suite passes 18 focused/mock tests. The probe performs no writes. `.env.example` lists the needed settings; copy it to `.env` only when reproducing and create a dedicated account on that router. `.env`, `.venv`, downloads and VMs are ignored by Git. The project has local commits and has not been pushed.
 
 ## 7. Capture a baseline candidate (Phase 5)
 
@@ -172,6 +172,8 @@ From **Windows PowerShell** in `D:\SNA LAB PROJECT`, with CHR running and the re
 ```
 
 The capture makes read-only REST calls, selects only named nonsecret resources, checks the lab identities and managed properties, and stores a numbered snapshot in ignored `netrevive.sqlite3`. It prints `Approved baseline: none` until the student explicitly approves a reviewed healthy candidate. The capture does not test client connectivity or perform repairs. If RouterOS is unreachable, it reports the connection failure and does not create a snapshot. An enabled NAT rule may omit `disabled=false` in REST; the snapshot normalizes that known behavior. The first live capture on 2026-12-15 was snapshot #1, passed all 12 configuration checks, and had no approved baseline. [BASELINE_REVIEW.md](BASELINE_REVIEW.md) records the exact selected values for review. Seven focused Pytest tests passed. Before any future approval, recapture live settings and compare against that review; promotion must use the newest healthy snapshot with an explicit approval note. Automatic recovery remains disabled.
+
+The read-only detector can be run with `& '.\.venv\Scripts\python.exe' -m netrevive.monitor`. It reports `Detection unavailable: no approved baseline` until a reviewed healthy snapshot is explicitly approved. It does not create incidents, repair settings, or test client connectivity. Mocked tests cover the four supported faults, safety blockers, and simulated router outage; the current suite passes 18 tests. An attempted promotion based on “ok continue” was rejected by automatic approval review before execution, so snapshot #1 remains only a candidate.
 
 Future **VS Code PowerShell terminal** commands after Phase 2/3, from `D:\SNA LAB PROJECT`:
 
