@@ -56,3 +56,9 @@ The user supplied NetRevive Network Logo.png and requested a researched visual r
 Verification: the existing Pytest suite passed 41/41; the live page and three static assets returned HTTP 200; every JavaScript element ID exists; the API reported router available, configuration healthy, five incidents, and monitor_only. The old client report remains stale. No backend, VM, router, physical network, or recovery setting changed.
 
 **Exact next action:** test live failure/control boundaries including router outage and failed readback, preserving approved baseline #2 and monitor_only, then finish academic packaging. Do not mark the stale Ubuntu report as current or retroactively verify incidents #1-#4.
+
+## Simplification audit handover - 2026-12-15
+
+Read SIMPLIFICATION_REVIEW.md before further dashboard work. The student requested a critical audit and explicitly prohibited implementing removals or a redesign without approval. The review classifies all current major features and traces the dashboard, REST, SQLite, recovery, and client-diagnostic dependencies. It recommends a smaller one-page presentation while retaining all safety and evidence mechanisms. No runtime or source code was changed. Read-only /api/status showed available/healthy/stale, approved baseline #2, five historical incidents, monitor_only, pause false, emergency stop false. Existing Pytest suite passed 41/41.
+
+**Exact next action:** wait for student approval on the UI-only simplification and on keeping optional client import/incident-linking in an advanced area. Do not enable automatic mode or claim a live automatic repair until controlled failure/control validation is complete.

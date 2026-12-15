@@ -151,3 +151,11 @@
 - Restarted only netrevive.dashboard. The page, logo, CSS, and JS returned HTTP 200. The API reported router available, configuration healthy, five incidents, and monitor_only. Headless Chrome screenshots at 1440px and 500px were visually inspected and remain ignored in lab-assets.
 - The existing Pytest suite passed 41/41. Every JavaScript element ID was found in the new template. No router or VM settings changed.
 - **Next:** live failure/control validation and final academic packaging; keep automatic recovery off.
+
+## 2026-12-15 - Critical simplification audit
+
+- Read permanent documentation and inspected the current frontend, dashboard routes, REST client, detection, recovery, SQLite schema, client diagnostics, scripts, and tests.
+- Classified the feature set and traced dependencies in SIMPLIFICATION_REVIEW.md. Found the core real-router engineering valuable but the dashboard and client report workflow too complex for the intended viva. Noted that automatic recovery is coded but has not been live demonstrated; all four real CHR fault tests used manual recovery.
+- Ran the existing Pytest suite: 41/41 passed. Read-only dashboard API reported router available, configuration healthy, client stale, baseline #2, five incidents, monitor_only, pause false, emergency stop false.
+- No functionality, router setting, VM, database, or dashboard control was changed.
+- **Next:** wait for student approval of presentation simplification; validate automatic recovery safely before the final demo.

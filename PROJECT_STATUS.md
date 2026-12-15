@@ -57,3 +57,9 @@ The student supplied NetRevive Network Logo.png and requested a researched UI/UX
 Only the local Flask dashboard was restarted. The live page, CSS, JS, and logo returned HTTP 200. Desktop (1440px) and narrow (500px) headless Chrome screenshots were visually checked and stay ignored under lab-assets. A 390px command produced a cropped render because of Chrome's minimum window width, so it is not evidence of a true 390px viewport. All 41 Pytest cases passed, every JavaScript element ID exists, and the live API reported router available, configuration healthy, five incidents, and monitor_only. The prior client report is correctly stale. No router, VM, backend, or recovery setting changed. Overall project completion remains approximately 80%.
 
 **Exact next action:** test live failure/control boundaries including router outage and failed readback, preserving approved baseline #2 and monitor_only; then complete final academic packaging.
+
+## Simplification audit - 2026-12-15
+
+The student requested a critical, code-based audit before any removal or redesign. SIMPLIFICATION_REVIEW.md classifies current features, maps code dependencies, and proposes a smaller final dashboard. No application, database, router, VM, control, or network change was made. The main finding is that the dashboard exposes too many supporting details for a fifth-semester viva, while the desired automatic recovery sequence remains unverified live. The current safe mode stays monitor_only. Read-only API: router available, configuration healthy, client report stale, baseline #2, five historical incidents, pause/emergency false. Existing Pytest suite passed 41/41.
+
+**Exact next action:** wait for student approval of a UI-only simplification and preference on whether optional client import/incident-linking tools should remain in an advanced area. Separately validate automatic recovery safely before using it in a viva demo.

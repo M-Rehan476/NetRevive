@@ -105,3 +105,7 @@ Continuous client verification mechanism (current operator import is manual); HT
 ## Phase 8 visual update - 2026-12-15
 
 The student's logo now anchors a redesigned light dashboard. Grouped navigation, separate health cards, topology, managed services, evidence tables, and responsive layouts were checked in live 1440px and 500px Chrome renders. All 41 existing tests passed; the router stayed healthy and automation stayed monitor_only. The visual work is complete; the Phase 8 checkbox remains open until failure-path validation at its gate.
+
+## Simplification review gate - 2026-12-15
+
+SIMPLIFICATION_REVIEW.md proposes reducing dashboard presentation while preserving the four fault rules, baseline, automatic recovery, independent Ubuntu evidence, incident history, and safety/security internals. This is a proposal, not an implementation. Phase 8 visual scope may change after student approval. The Phase 6/9 live automatic-recovery safety gate remains open; manual real-router repairs and constructed-response tests do not close it.
