@@ -47,3 +47,8 @@ NetRevive compares four managed properties with the approved baseline: DHCP serv
 - [ARCHITECTURE.md](ARCHITECTURE.md): system and safety design
 - [DEMO_GUIDE.md](DEMO_GUIDE.md): live demonstration sequence and rollback plan
 - [VIVA_GUIDE.md](VIVA_GUIDE.md): short explanation and likely teacher questions
+
+
+## Dashboard design
+
+The dashboard uses the student's NetRevive logo and a light, responsive operations layout. See DASHBOARD_DESIGN.md for palette, research sources, and interface rationale.

@@ -100,3 +100,8 @@ Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, re
 ## Pending decisions
 
 Continuous client verification mechanism (current operator import is manual); HTTPS certificate approach; criteria for enabling automatic mode after further live safety tests. Student specifically approved the scoped recovery account and four reversible live fault demonstrations after the earlier broad request was rejected.
+
+
+## Phase 8 visual update - 2026-12-15
+
+The student's logo now anchors a redesigned light dashboard. Grouped navigation, separate health cards, topology, managed services, evidence tables, and responsive layouts were checked in live 1440px and 500px Chrome renders. All 41 existing tests passed; the router stayed healthy and automation stayed monitor_only. The visual work is complete; the Phase 8 checkbox remains open until failure-path validation at its gate.

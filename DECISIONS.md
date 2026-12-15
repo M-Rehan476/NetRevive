@@ -19,3 +19,8 @@
 | Read-only REST account | Implemented for isolated development | `netrevive-monitor` has only `read,api,rest-api` policies, source limited to `192.168.56.1/32`. CHR `www` is host-only restricted, with only plain REST enabled. A distinct approved recovery account handles the fixed manual repairs. |
 | SQLite snapshot and baseline approval | Approved snapshot #2 | Store only whitelisted nonsecret managed fields and guardrail identities. After explicit student approval, a fresh live snapshot matched candidate #1, passed 12/12 checks and was promoted as #2. The baseline pointer is authoritative for the four named settings. Automation stays monitor only. |
 | Optional physical client or Tailscale | Approved optional scope | Core works on one laptop. A routed VPN cannot prove DHCP on a physical LAN. |
+
+
+## Dashboard visual decision - 2026-12-15
+
+The student supplied the NetRevive logo and requested a full visual redesign without logic changes. The implemented interface uses the logo's off-white, navy, and burgundy colors, with semantic green/amber/red status labels. It stays on Flask, HTML/CSS, and vanilla JavaScript, bound to localhost. See DASHBOARD_DESIGN.md for research, palette, and contrast values. This decision does not change the approved lab architecture or automatic recovery state.

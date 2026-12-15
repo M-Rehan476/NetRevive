@@ -142,3 +142,12 @@
 - Unified the dashboard service and command-line monitor with the same client freshness calculation. Final `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 41/41; final `-m netrevive.monitor` reported CHR available, configuration healthy, zero open incidents, client stale after its two-minute window, and no repair attempted. Dashboard HTTP returned 200 with the diagnostics form; API still showed incident #5 configuration/client verified and `monitor_only`. `git diff --check` found no whitespace errors. A scan of project source/docs for the known Ubuntu/admin password fragments found no matches.
 - Added a one-report-per-incident reservation in SQLite so the same client result cannot verify multiple repairs. Existing live report #3 was backfilled to incident #5 by the schema migration; readback confirmed that link and incident #5's two verification flags. Repeated tests passed 41/41 and the live monitor remained healthy/stale-client/monitor-only.
 - **Next:** live failure/control validation and final academic packaging. Do not enable automatic mode yet.
+
+
+## 2026-12-15 - Logo-led dashboard redesign
+
+- Inspected the student's 2172x724 PNG logo and used its near-white, navy, and burgundy palette. Reviewed Cloudflare's task grouping, Stripe's contextual dashboard guidance, IBM Carbon status indicators, and WCAG 2.2 contrast/color guidance; recorded sources and colors in DASHBOARD_DESIGN.md.
+- Replaced the old dark template and CSS with a light responsive operations layout. Reworked only client-side rendering in app.js; preserved API URLs, CSRF token, five-second polling, recovery controls, and manual repair action. Copied the original logo into static assets without altering the root file.
+- Restarted only netrevive.dashboard. The page, logo, CSS, and JS returned HTTP 200. The API reported router available, configuration healthy, five incidents, and monitor_only. Headless Chrome screenshots at 1440px and 500px were visually inspected and remain ignored in lab-assets.
+- The existing Pytest suite passed 41/41. Every JavaScript element ID was found in the new template. No router or VM settings changed.
+- **Next:** live failure/control validation and final academic packaging; keep automatic recovery off.

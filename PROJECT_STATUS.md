@@ -48,3 +48,12 @@
 ## Exact next action
 
 Test live failure and control boundaries, including router outage and a failed repair readback, before considering automatic recovery. Keep `monitor_only` as the running mode, and do not retroactively verify incidents #1–#4.
+
+
+## Dashboard visual redesign - 2026-12-15
+
+The student supplied NetRevive Network Logo.png and requested a researched UI/UX redesign with no logic changes. The original logo remains at the project root; an unchanged copy is served from netrevive/static/netrevive-logo.png. The HTML template, CSS, and client-side rendering now use a warm white, navy, and burgundy palette, grouped navigation, separate health cards, a network map, service cards, and readable evidence tables. The research and rationale are in DASHBOARD_DESIGN.md.
+
+Only the local Flask dashboard was restarted. The live page, CSS, JS, and logo returned HTTP 200. Desktop (1440px) and narrow (500px) headless Chrome screenshots were visually checked and stay ignored under lab-assets. A 390px command produced a cropped render because of Chrome's minimum window width, so it is not evidence of a true 390px viewport. All 41 Pytest cases passed, every JavaScript element ID exists, and the live API reported router available, configuration healthy, five incidents, and monitor_only. The prior client report is correctly stale. No router, VM, backend, or recovery setting changed. Overall project completion remains approximately 80%.
+
+**Exact next action:** test live failure/control boundaries including router outage and failed readback, preserving approved baseline #2 and monitor_only; then complete final academic packaging.

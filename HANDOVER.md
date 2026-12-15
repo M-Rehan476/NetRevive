@@ -47,3 +47,12 @@ The `client_checks` schema now reserves each report for at most one incident; mi
 Final checks for this session: 41/41 Pytest cases passed. The command-line monitor reported CHR reachable, configuration healthy, zero open incidents, and client stale after the two-minute freshness window. Dashboard page HTTP 200 contained the new diagnostics form; API still showed incident #5 verified on both sides and mode `monitor_only`. `git diff --check` passed and a password-fragment scan found no matches in source or docs.
 
 **Exact next task now:** test live failure/control boundaries, including router outage and failed readback, while preserving approved baseline #2. Keep automatic recovery off and review the final demo packaging after those tests.
+
+
+## Dashboard redesign handover - 2026-12-15
+
+The user supplied NetRevive Network Logo.png and requested a researched visual redesign only. A byte-for-byte copy is served as netrevive/static/netrevive-logo.png; the original root file remains. The template, stylesheet, and JavaScript rendering use the logo's off-white, navy, and burgundy palette. The live dashboard was restarted and visually inspected in 1440px and 500px headless Chrome renders under ignored lab-assets. The 390px command produced a cropped render because headless Chrome enforced a wider viewport. Sources and design reasoning are in DASHBOARD_DESIGN.md.
+
+Verification: the existing Pytest suite passed 41/41; the live page and three static assets returned HTTP 200; every JavaScript element ID exists; the API reported router available, configuration healthy, five incidents, and monitor_only. The old client report remains stale. No backend, VM, router, physical network, or recovery setting changed.
+
+**Exact next action:** test live failure/control boundaries including router outage and failed readback, preserving approved baseline #2 and monitor_only, then finish academic packaging. Do not mark the stale Ubuntu report as current or retroactively verify incidents #1-#4.
