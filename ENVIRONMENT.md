@@ -1,5 +1,11 @@
 # Verified environment — 2026-12-15 (Asia/Karachi)
 
+**Current application update:** Flask 3.1.3 is installed only in `D:\SNA LAB PROJECT\.venv`. The NetRevive dashboard has been launched hidden at `127.0.0.1:5000` and a live API poll reported CHR reachable, configuration healthy, and client connectivity not measured. The table below includes initial inventory observations and historical setup stages; see [PROJECT_STATUS.md](PROJECT_STATUS.md) for current VM and baseline state.
+
+**Live recovery update:** only the project CHR gained `netrevive-repair` (`read,write,api,rest-api`) and `netrevive-recovery` source-restricted to `192.168.56.1/32`. Four separately induced faults were repaired and configuration-verified; the final selected router settings match approved snapshot #2. Dashboard currently shows four resolved incidents, no open incident, and monitor-only mode. The recovery password exists only in ignored `.env`. VMware and physical networking were not changed.
+
+**Post-repair client update:** with student approval, the forgotten Ubuntu `netrevive` password was reset through the Ubuntu Server ISO recovery shell and shared only in chat. The ISO was ejected and the installed Ubuntu 24.04.5 disk booted; login succeeded. Client `enp0s3` had `10.77.20.200/24` UP, default route via `10.77.20.1`, 3/3 ping replies from the gateway and `1.1.1.1`, and IPv4 DNS results for `example.com`. These are independent checks after all four repairs; the dashboard and incident records do not ingest them yet. Only NetRevive-Client was rebooted for the reset.
+
 Read-only host inspection. `Get-CimInstance` and `Get-NetAdapter` were sandbox-denied initially; targeted read-only elevation returned hardware/storage data. No physical network or VM settings were changed.
 
 | Item | Observation | Status / limit |

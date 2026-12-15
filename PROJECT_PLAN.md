@@ -52,10 +52,11 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 
 ## Phase 6 — detection and controlled recovery
 
-- [ ] Implement four resource-specific comparisons and manual repair operations.
+- [x] Implement four resource-specific comparisons and manual repair operations. All four produced real CHR incidents and verified configuration readbacks in one-at-a-time isolated tests.
 - [ ] Add monitor-only default, opt-in auto mode, pause/resume, emergency stop, bounded retries, cooldown and incident deduplication.
 
-Read-only comparisons for the four supported faults and SQLite observation incidents are implemented; mocked tests pass. `netrevive.monitor` now compares against approved baseline #2. Repeated faults are deduplicated; incomplete or blocked reads do not resolve incidents. Manual repairs and safety controls remain open.
+Read-only comparisons, SQLite observation incidents, four fixed-property repair operations, control persistence, cooldown, attempt limits, and readback verification are implemented; 36 constructed-response tests pass. `netrevive.monitor` compares against approved baseline #2. Student specifically approved the separate source-restricted repair account and one-at-a-time live tests. NAT, DHCP, DNS offer, and client LAN faults each produced a real incident and verified repair; baseline configuration was restored after every test. Automatic mode remains off. Its opt-in, pause, emergency stop and retry boundaries have mocked coverage but need further live control testing before completing this phase.
+The live dashboard control endpoint also successfully set manual mode, pause and emergency stop, then restored monitor-only, unpaused and emergency stop off. Repair blocking under those controls remains covered by constructed-response tests; automatic recovery was not enabled or live tested.
 
 **Gate/tests:** mocked edge cases and real controlled configuration faults; WAN/management untouched.
 
@@ -66,16 +67,20 @@ Read-only comparisons for the four supported faults and SQLite observation incid
 
 **Gate/tests:** real success and failure incident records accurately represent outcomes.
 
+Independent console diagnostics after all four repairs passed: the client lease and default route were present, gateway and external IP pings each received 3/3 replies, and `example.com` resolved. These checks are separate from the incident records because they were not run immediately after each repair. Integrating repeatable client verification and failure cases remains open.
+
 ## Phase 8 — dashboard
 
 - [ ] Build restrained localhost Flask UI with real status, incidents, topology, snapshots, diagnostics and automation controls.
 - [ ] Protect state-changing endpoints appropriately.
 
+Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, resource metrics, managed settings, incident history, snapshots, and controls render. CSRF-protected POST endpoints, localhost Host restriction, and fixed fault allowlist are tested. Independent client diagnostics and live recovery evidence remain pending before marking this phase complete.
+
 **Gate/tests:** displayed values trace to live reads or database; unavailable data shown as unavailable.
 
 ## Phase 9 — validation
 
-- [ ] Run Pytest and documented live failure demonstrations for all four faults.
+- [x] Run Pytest and documented live failure demonstrations for all four faults. Four real incidents resolved with one verified configuration repair each; client verification remains unmeasured.
 - [ ] Test disconnections, multiple faults, retries, control modes and security boundaries.
 
 **Gate/tests:** repeatable results and known limitations recorded.
@@ -92,4 +97,4 @@ Read-only comparisons for the four supported faults and SQLite observation incid
 
 ## Pending decisions
 
-Independent client verification mechanism for recovery; HTTPS certificate approach; dashboard authorization design. Any new write-scoped RouterOS account or live fault injection requires a separate reviewed step.
+Independent client verification mechanism for recovery; HTTPS certificate approach; criteria for enabling automatic mode after further live safety tests. Student specifically approved the scoped recovery account and four reversible live fault demonstrations after the earlier broad request was rejected.

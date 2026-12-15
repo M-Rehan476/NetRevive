@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>NetRevive · Network operations</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">N</span><div><strong>NetRevive</strong><small>NETWORK OPERATIONS</small></div></div>
+      <nav><a class="active" href="#overview">Overview</a><a href="#topology">Topology</a><a href="#incidents">Incidents</a><a href="#controls">Controls</a></nav>
+      <div class="side-foot"><span class="live-dot"></span> Local lab · CHR RouterOS v7<br><small>Dashboard bound to 127.0.0.1</small></div>
+    </aside>
+    <main>
+      <header><div><p class="eyebrow">SYSTEM & NETWORK ADMINISTRATION</p><h1>Network health</h1><p class="sub">Live router observations and controlled recovery</p></div><div class="header-right"><span id="checked-at">Waiting for first poll</span><button id="refresh" class="button secondary">Refresh now</button></div></header>
+      <section id="overview" class="summary-grid">
+        <article class="card summary"><span>Router reachability</span><strong id="reachability">Not checked</strong><small>Independent management REST link</small></article>
+        <article class="card summary"><span>Configuration</span><strong id="configuration">Unknown</strong><small>Compared with approved baseline</small></article>
+        <article class="card summary"><span>Client connectivity</span><strong id="client">Not measured</strong><small>Requires independent Ubuntu diagnostic</small></article>
+        <article class="card summary"><span>Open incidents</span><strong id="open-incidents">0</strong><small>Deduplicated by fault and resource</small></article>
+      </section>
+      <div class="content-grid">
+        <section class="card" id="topology"><div class="section-head"><div><p class="eyebrow">ISOLATED LAB</p><h2>Topology</h2></div><span class="tag">VirtualBox</span></div><div class="topology"><div class="node"><small>WINDOWS HOST</small><strong>NetRevive</strong><span>192.168.56.1</span></div><span class="link">↔ MANAGEMENT ↔</span><div class="node router"><small>MIKROTIK CHR</small><strong id="router-name">CHR</strong><span>192.168.56.10</span></div><span class="link">↔ CLIENT LAN ↔</span><div class="node"><small>UBUNTU SERVER</small><strong>NetRevive Client</strong><span>DHCP on 10.77.20.0/24</span></div></div><p class="note">WAN uses VirtualBox NAT. The Ubuntu client has no management connection to this dashboard.</p></section>
+        <section class="card"><div class="section-head"><div><p class="eyebrow">LIVE ROUTER</p><h2>Resource metrics</h2></div></div><dl class="metrics"><div><dt>RouterOS</dt><dd id="version">—</dd></div><div><dt>Uptime</dt><dd id="uptime">—</dd></div><div><dt>CPU load</dt><dd id="cpu">—</dd></div><div><dt>Memory used</dt><dd id="memory">—</dd></div><div><dt>Bound leases</dt><dd id="leases">—</dd></div><div><dt>Routes</dt><dd id="routes">—</dd></div></dl></section>
+      </div>
+      <section class="card"><div class="section-head"><div><p class="eyebrow">APPROVED CONFIGURATION</p><h2>Managed services</h2></div><span class="tag">Baseline #2</span></div><div class="service-grid" id="services"><p class="muted">Waiting for router data…</p></div><div id="blockers" class="message hidden"></div></section>
+      <section class="card" id="incidents"><div class="section-head"><div><p class="eyebrow">OBSERVATION HISTORY</p><h2>Incidents</h2></div><span id="incident-total" class="tag">0 total</span></div><p class="note">Average verified configuration recovery: <strong id="recovery-average">No verified recovery yet</strong></p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Fault</th><th>Resource</th><th>Detected</th><th>Status</th><th>Config</th><th>Client</th><th>Action</th></tr></thead><tbody id="incident-rows"><tr><td colspan="8" class="muted">No incidents recorded.</td></tr></tbody></table></div></section>
+      <section class="card" id="snapshots"><div class="section-head"><div><p class="eyebrow">CONFIGURATION HISTORY</p><h2>Snapshots</h2></div><span id="baseline-id" class="tag">No baseline</span></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Captured (UTC)</th><th>Selected configuration</th><th>Approval</th></tr></thead><tbody id="snapshot-rows"></tbody></table></div></section>
+      <section class="card" id="controls"><div class="section-head"><div><p class="eyebrow">SAFETY CONTROLS</p><h2>Recovery controls</h2></div><span id="mode-badge" class="tag">Monitor only</span></div><p class="note">A repair changes only the named property on the approved router resource. Every attempt rechecks the live state first. Automatic recovery is off by default.</p><div class="controls-grid"><div><label for="mode">Mode</label><select id="mode"><option value="monitor_only">Monitor only</option><option value="manual">Manual recovery</option><option value="automatic">Automatic recovery</option></select></div><div><label for="confirmation">Automatic mode confirmation</label><input id="confirmation" placeholder="ENABLE AUTOMATIC RECOVERY" autocomplete="off"></div><div class="switches"><label><input type="checkbox" id="paused"> Pause recovery</label><label><input type="checkbox" id="emergency"> Emergency stop</label></div></div><div class="actions"><button id="save-mode" class="button primary">Save mode</button><button id="save-pause" class="button secondary">Save pause</button><button id="save-emergency" class="button danger">Save emergency stop</button></div><div id="control-message" class="message hidden"></div><h3>Detected faults</h3><div id="fault-actions" class="fault-actions"><p class="muted">No repairable fault in the latest read.</p></div></section>
+      <footer>NetRevive · Local academic lab · Configuration, reachability, and client connectivity are reported separately.</footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+"""Monitoring service tests use mocked RouterOS responses."""
+
+import copy
+
+from netrevive import service
+from netrevive.database import approve_baseline, connect, initialize, save_snapshot
+from netrevive.routeros import RouterError
+from netrevive.snapshot import build_snapshot
+from test_detection import healthy_raw
+
+
+def test_live_poll_records_fault_and_outage_does_not_clear_it(tmp_path, monkeypatch):
+    db_path = tmp_path / "service.sqlite3"
+    with connect(db_path) as db:
+        initialize(db)
+        snapshot_id = save_snapshot(db, build_snapshot(healthy_raw()))
+        approve_baseline(db, snapshot_id, approval_note="mock test approval")
+    monkeypatch.setattr(service, "connect", lambda: connect(db_path))
+    monkeypatch.setattr(service, "load_settings", lambda: object())
+    raw = copy.deepcopy(healthy_raw())
+    raw["dhcp_servers"][0]["disabled"] = "true"
+
+    class Router:
+        fail = False
+
+        def __init__(self, settings):
+            pass
+
+        def snapshot(self):
+            if self.fail:
+                raise RouterError("test outage")
+            return copy.deepcopy(raw)
+
+    monkeypatch.setattr(service, "RouterOSClient", Router)
+    first = service.poll_once()
+    assert first["reachability"] == "available"
+    assert first["configuration"] == "fault"
+    assert first["client_connectivity"] == "not_measured"
+    assert first["incident_changes"]["opened"]
+    Router.fail = True
+    outage = service.poll_once()
+    assert outage["reachability"] == "unavailable"
+    assert outage["configuration"] == "unknown"
+    with connect(db_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM incidents WHERE status='observed'").fetchone()[0] == 1
+
+
+def test_no_baseline_makes_no_router_call(tmp_path, monkeypatch):
+    db_path = tmp_path / "service.sqlite3"
+    monkeypatch.setattr(service, "connect", lambda: connect(db_path))
+    monkeypatch.setattr(service, "load_settings", lambda: 1 / 0)
+    result = service.poll_once()
+    assert result["reachability"] == "not_checked"
+    assert result["configuration"] == "unavailable"

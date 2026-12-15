@@ -41,7 +41,8 @@ def record_detection(connection: sqlite3.Connection, result: dict) -> dict:
     with connection:
         connection.execute("BEGIN IMMEDIATE")
         open_rows = connection.execute(
-            "SELECT id, fault_type, resource_id FROM incidents WHERE status = 'observed'"
+            """SELECT id, fault_type, resource_id, recovery_started_at, recovery_finished_at
+               FROM incidents WHERE status = 'observed'"""
         ).fetchall()
         open_by_key = {(row["fault_type"], row["resource_id"]): row["id"] for row in open_rows}
 
@@ -67,6 +68,9 @@ def record_detection(connection: sqlite3.Connection, result: dict) -> dict:
 
         for key, incident_id in open_by_key.items():
             if key not in keys:
+                row = next(row for row in open_rows if row["id"] == incident_id)
+                if row["recovery_started_at"] and not row["recovery_finished_at"]:
+                    continue
                 connection.execute(
                     """UPDATE incidents SET status = 'resolved', resolved_at = ?
                        WHERE id = ?""",

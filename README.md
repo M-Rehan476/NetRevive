@@ -2,7 +2,7 @@
 
 Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
 
-**Current state:** the isolated two-VM lab is running and tested. A Windows Python read-only RouterOS REST probe works against the real CHR. SQLite snapshot #2 is the explicitly approved healthy baseline. Read-only fault detection and incident tracking are coded and tested with constructed responses; a live monitor pass reported reachable, healthy configuration with zero incidents. Automatic recovery and the dashboard are future phases; the current tools do not repair anything.
+**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The localhost Flask dashboard continuously reads the real CHR and displays live status, managed services, snapshots, and incidents. Each of the four named faults was separately induced on the real CHR, detected, repaired and verified by readback; incidents #1–#4 record success. Independent Ubuntu client gateway, internet, and DNS checks passed after all repairs. Automatic recovery remains off.
 
 ## Verified lab
 
@@ -23,14 +23,15 @@ From **Windows PowerShell** in this project directory, after both VirtualBox VMs
 & '.\.venv\Scripts\python.exe' -m netrevive.probe
 & '.\.venv\Scripts\python.exe' -m netrevive.capture
 & '.\.venv\Scripts\python.exe' -m netrevive.monitor
+& '.\.venv\Scripts\python.exe' -m netrevive.dashboard
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-The probe reads identity, resource usage, interfaces, addresses, DHCP, DNS, NAT and routes from RouterOS REST. It prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into an ignored local `netrevive.sqlite3` database and prints configuration checks; capture alone never approves a baseline. The monitor command makes one read-only comparison against approved snapshot #2 and records deduplicated observation incidents, without repairs or client tests. See [BASELINE_REVIEW.md](BASELINE_REVIEW.md) for the approved values. `.env` contains the local dedicated account and is ignored by Git; `.env.example` describes the required fields. The Python environment uses the pinned [requirements.txt](requirements.txt). Recreate it on another Windows machine with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
+Open `http://127.0.0.1:5000/` after starting the dashboard. The probe reads fixed REST menus and prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into ignored `netrevive.sqlite3`; capture alone never approves a baseline. The monitor compares against approved snapshot #2 and records deduplicated observation incidents. The dashboard reports router reachability, selected configuration health, and client connectivity separately. Client connectivity is currently `not measured`; a DHCP lease is not treated as proof of a working client. See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [BASELINE_REVIEW.md](BASELINE_REVIEW.md). `.env` contains local credentials and is ignored by Git; `.env.example` describes the fields. Recreate the Python environment with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Planned application
 
-NetRevive will compare four managed properties with an explicitly approved healthy baseline: DHCP server enabled state, client DNS offer, designated NAT rule enabled state, and client LAN interface enabled state. Recovery will be narrow, verified, logged in SQLite, and off by default. Flask with HTML/CSS/vanilla JavaScript will present real router and incident data on localhost. No cloud database or simulated operational data is required.
+NetRevive compares four managed properties with the approved baseline: DHCP server enabled state, client DNS offer, designated NAT rule enabled state, and client LAN interface enabled state. Recovery restricts writes to these four properties, rechecks before PATCH, verifies readback, and records attempts in SQLite. A separate source-restricted RouterOS write identity was specifically approved and installed for the project; all four manual repairs passed live tests. The Flask dashboard presents real router and incident data on localhost. No cloud database or simulated operational data is used.
 
 ## Project records
 
@@ -43,3 +44,6 @@ NetRevive will compare four managed properties with an explicitly approved healt
 - [DECISIONS.md](DECISIONS.md): technical choices
 - [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md): chronological actions and tests
 - [HANDOVER.md](HANDOVER.md): resumption guide
+- [ARCHITECTURE.md](ARCHITECTURE.md): system and safety design
+- [DEMO_GUIDE.md](DEMO_GUIDE.md): live demonstration sequence and rollback plan
+- [VIVA_GUIDE.md](VIVA_GUIDE.md): short explanation and likely teacher questions

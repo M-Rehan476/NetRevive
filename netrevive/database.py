@@ -51,6 +51,7 @@ def initialize(connection: sqlite3.Connection) -> None:
                 previous_json TEXT NOT NULL,
                 expected_json TEXT NOT NULL,
                 action TEXT,
+                attempt_count INTEGER NOT NULL DEFAULT 0,
                 recovery_started_at TEXT,
                 recovery_finished_at TEXT,
                 duration_ms INTEGER,
@@ -79,6 +80,8 @@ def initialize(connection: sqlite3.Connection) -> None:
         for name in ("last_seen_at", "resolved_at"):
             if name not in incident_columns:
                 connection.execute(f"ALTER TABLE incidents ADD COLUMN {name} TEXT")
+        if "attempt_count" not in incident_columns:
+            connection.execute("ALTER TABLE incidents ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0")
         connection.execute(
             """CREATE UNIQUE INDEX IF NOT EXISTS one_open_incident_per_fault
                ON incidents(fault_type, resource_id) WHERE status = 'observed'"""
