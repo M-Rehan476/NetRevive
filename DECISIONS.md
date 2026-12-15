@@ -24,3 +24,7 @@
 ## Dashboard visual decision - 2026-12-15
 
 The student supplied the NetRevive logo and requested a full visual redesign without logic changes. The implemented interface uses the logo's off-white, navy, and burgundy colors, with semantic green/amber/red status labels. It stays on Flask, HTML/CSS, and vanilla JavaScript, bound to localhost. See DASHBOARD_DESIGN.md for research, palette, and contrast values. This decision does not change the approved lab architecture or automatic recovery state.
+
+## Dashboard organization decision - 2026-12-15
+
+After reviewing SIMPLIFICATION_REVIEW.md, the student approved simplifying the presentation while retaining valuable functionality. The dashboard now uses four one-page sections: Overview, Incidents, Configurations and Diagnostics. Core health, four managed settings, primary automatic control and emergency stop stay visible; incident technical fields, manual/pause controls, raw Ubuntu report import and technical network addresses open on demand. RouterOS, recovery, database and API behavior remain unchanged. Automatic recovery still requires separate live fault validation and remains `monitor_only` by default.

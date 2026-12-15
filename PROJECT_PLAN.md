@@ -109,3 +109,7 @@ The student's logo now anchors a redesigned light dashboard. Grouped navigation,
 ## Simplification review gate - 2026-12-15
 
 SIMPLIFICATION_REVIEW.md proposes reducing dashboard presentation while preserving the four fault rules, baseline, automatic recovery, independent Ubuntu evidence, incident history, and safety/security internals. This is a proposal, not an implementation. Phase 8 visual scope may change after student approval. The Phase 6/9 live automatic-recovery safety gate remains open; manual real-router repairs and constructed-response tests do not close it.
+
+## Approved four-section dashboard - 2026-12-15
+
+The student approved the UI-focused simplification. Overview, Incidents, Configurations and Diagnostics are implemented on one page. The four fault rules, baseline and snapshots, manual and automatic controls, router metrics, topology, incident verification/history and Ubuntu report workflow remain available. Detailed IDs, manual controls, raw client import and technical addresses are disclosed on request. The beginner [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) is complete. The existing 41 tests pass, and live page/API readback plus desktop/500px headless Chrome visual checks pass. The Phase 8 gate remains open for interactive control walkthrough and failure-state validation. Phase 6/9 remain open for live automatic fault tests with separate student approval and safe rollback.

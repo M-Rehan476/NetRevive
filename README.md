@@ -27,7 +27,7 @@ From **Windows PowerShell** in this project directory, after both VirtualBox VMs
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-Open `http://127.0.0.1:5000/` after starting the dashboard. The probe reads fixed REST menus and prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into ignored `netrevive.sqlite3`; capture alone never approves a baseline. The monitor compares against approved snapshot #2 and records deduplicated observation incidents. The dashboard reports router reachability, selected configuration health, and client connectivity separately. A fixed Ubuntu console probe produces a report that can be imported into the local dashboard; the label turns stale after two minutes. A DHCP lease alone is never proof of working connectivity. See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [BASELINE_REVIEW.md](BASELINE_REVIEW.md). `.env` contains local credentials and is ignored by Git; `.env.example` describes the fields. Recreate the Python environment with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
+Open `http://127.0.0.1:5000/` after starting the dashboard. Its four sections are Overview, Incidents, Configurations and Diagnostics; [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) explains each section and control. The probe reads fixed REST menus and prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into ignored `netrevive.sqlite3`; capture alone never approves a baseline. The monitor compares against approved snapshot #2 and records deduplicated observation incidents. The dashboard reports router reachability, selected configuration health, and client connectivity separately. A fixed Ubuntu console probe produces a report that can be imported into the local dashboard; the label turns stale after two minutes. A DHCP lease alone is never proof of working connectivity. See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [BASELINE_REVIEW.md](BASELINE_REVIEW.md). `.env` contains local credentials and is ignored by Git; `.env.example` describes the fields. Recreate the Python environment with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Planned application
 
@@ -46,6 +46,7 @@ NetRevive compares four managed properties with the approved baseline: DHCP serv
 - [HANDOVER.md](HANDOVER.md): resumption guide
 - [ARCHITECTURE.md](ARCHITECTURE.md): system and safety design
 - [DEMO_GUIDE.md](DEMO_GUIDE.md): live demonstration sequence and rollback plan
+- [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md): beginner guide to the four dashboard sections and controls
 - [VIVA_GUIDE.md](VIVA_GUIDE.md): short explanation and likely teacher questions
 
 

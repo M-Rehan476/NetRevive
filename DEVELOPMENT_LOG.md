@@ -159,3 +159,11 @@
 - Ran the existing Pytest suite: 41/41 passed. Read-only dashboard API reported router available, configuration healthy, client stale, baseline #2, five incidents, monitor_only, pause false, emergency stop false.
 - No functionality, router setting, VM, database, or dashboard control was changed.
 - **Next:** wait for student approval of presentation simplification; validate automatic recovery safely before the final demo.
+
+## 2026-12-15 - Approved dashboard simplification
+
+- Reorganized only the frontend template, CSS and JavaScript into Overview, Incidents, Configurations and Diagnostics. Kept the original logo, live API endpoints, CSRF token, five-second display polling, four managed settings, topology, snapshots, router metrics, incident history/statistics, manual and automatic controls, emergency stop and Ubuntu report workflow. Moved detailed incident IDs, manual controls, JSON import and network addresses behind expandable UI.
+- Applied progressive disclosure, clear status feedback, text-plus-color labels and expandable records using the sources recorded in DASHBOARD_DESIGN.md. Added DASHBOARD_OPERATING_GUIDE.md and updated README/DEMO_GUIDE for students.
+- Ran `& '.\.venv\Scripts\python.exe' -m pytest -q`: 41 passed in 4.06 seconds. Ran `git diff --check`: no whitespace errors. Checked all 25 JavaScript `byId` references against HTML IDs: none missing. Read-only localhost checks: page HTTP 200, four sections and logo; API router available, configuration healthy, client stale, baseline #2, five incidents, mode `monitor_only`, pause false, emergency stop false.
+- Visually inspected headless Chrome desktop and 500px screenshots with real status. Interactive browser automation was unavailable, so a full click-through is still open. No backend code, database schema, VM, router setting, physical network or recovery mode changed. No live automatic repair was performed.
+- **Next:** obtain explicit student approval for controlled, isolated one-at-a-time automatic recovery fault tests with rollback; return to `monitor_only` and record real outcomes.
