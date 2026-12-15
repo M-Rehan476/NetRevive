@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 
+from netrevive.client_diagnostics import current_status
 from netrevive.database import connect, get_baseline, initialize
 from netrevive.detection import detect_faults
 from netrevive.incidents import record_detection
@@ -15,6 +16,7 @@ def main() -> int:
     with connect() as db:
         initialize(db)
         baseline = get_baseline(db)
+        client_connectivity = current_status(db)
     if baseline is None:
         print("Detection unavailable: no approved baseline")
         return 2
@@ -38,7 +40,7 @@ def main() -> int:
     print(f"Incidents: {len(incident_changes['opened'])} opened, "
           f"{len(incident_changes['still_open'])} still open, "
           f"{len(incident_changes['resolved'])} resolved")
-    print("Client connectivity: not measured")
+    print(f"Client connectivity: {client_connectivity}")
     print("Recovery: not attempted")
     return 0 if result["status"] == "healthy" else 3
 

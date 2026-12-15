@@ -4,8 +4,12 @@
 
 1. Start only `NetRevive-Router` and `NetRevive-Client` in VirtualBox. Check that router adapter 1 is NAT WAN, 2 is internal `NetRevive-LAN`, and 3 is host-only management; the Ubuntu VM has only the internal LAN adapter. Leave VMware and physical networking untouched.
 2. In PowerShell at `D:\SNA LAB PROJECT`, run `& '.\.venv\Scripts\python.exe' -m netrevive.dashboard`. Open `http://127.0.0.1:5000/`. The dashboard refreshes its local status every five seconds while the monitor polls RouterOS every ten seconds.
-3. Point out the three independent labels: router reachability, selected configuration health, and client connectivity. The last is `not measured` until a separate Ubuntu test is performed. Show baseline #2, current CPU/memory, service states, routes, lease count, incidents, and monitor-only mode.
+3. Point out the three independent labels: router reachability, selected configuration health, and client connectivity. Client connectivity is `not measured` before a report, shows the imported result for two minutes, then becomes `stale`. Show baseline #2, current CPU/memory, service states, routes, lease count, incidents, and monitor-only mode.
 4. Run `& '.\.venv\Scripts\python.exe' -m pytest -q` to show the focused test suite. These are constructed-response tests, not live fault demonstrations.
+
+## Repeat the independent Ubuntu client check
+
+Log in to the `NetRevive-Client` VM console as `netrevive` and leave it at the shell prompt. From Windows PowerShell in the project directory, run `& '.\scripts\run-client-probe.ps1'`. If script execution is disabled in that shell, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run-client-probe.ps1'`; this affects only that process. The script types a compressed copy of the fixed read-only probe into the authenticated console, runs it without installing a guest file, and saves `lab-assets\client-diagnostic.png` (ignored by Git). Read the JSON fields in the screenshot and paste the JSON into the dashboard's **Client diagnostics** box, then select **Import client check**. The form accepts only the fixed schema and a recent timestamp. Check the three status labels again; after two minutes, client status becomes stale. A report measured after a recent repair can be linked by entering that incident ID and selecting **Verify incident client**. The report must be fresh, after the repair, and within ten minutes. Incident #5 passed this live check following a repeated managed NAT repair; incidents #1–#4 remain client-unmeasured.
 
 ## Controlled live fault tests — verified on 2026-12-15
 

@@ -67,6 +67,18 @@ def initialize(connection: sqlite3.Connection) -> None:
                 result TEXT NOT NULL,
                 details_json TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS client_checks (
+                id INTEGER PRIMARY KEY,
+                checked_at TEXT NOT NULL,
+                recorded_at TEXT NOT NULL,
+                address TEXT NOT NULL,
+                gateway TEXT NOT NULL,
+                gateway_ping INTEGER NOT NULL CHECK (gateway_ping IN (0, 1)),
+                internet_ping INTEGER NOT NULL CHECK (internet_ping IN (0, 1)),
+                dns_ok INTEGER NOT NULL CHECK (dns_ok IN (0, 1)),
+                result TEXT NOT NULL CHECK (result IN ('healthy', 'degraded')),
+                incident_id INTEGER UNIQUE REFERENCES incidents(id)
+            );
         """)
         connection.executemany(
             "INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
@@ -82,6 +94,22 @@ def initialize(connection: sqlite3.Connection) -> None:
                 connection.execute(f"ALTER TABLE incidents ADD COLUMN {name} TEXT")
         if "attempt_count" not in incident_columns:
             connection.execute("ALTER TABLE incidents ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0")
+        client_columns = {row["name"] for row in connection.execute("PRAGMA table_info(client_checks)")}
+        if "incident_id" not in client_columns:
+            connection.execute("ALTER TABLE client_checks ADD COLUMN incident_id INTEGER REFERENCES incidents(id)")
+            for row in connection.execute(
+                "SELECT incident_id, details_json FROM verifications WHERE kind='client'"
+            ):
+                check_id = json.loads(row["details_json"]).get("client_check_id")
+                if type(check_id) is int:
+                    connection.execute(
+                        "UPDATE client_checks SET incident_id=? WHERE id=? AND incident_id IS NULL",
+                        (row["incident_id"], check_id),
+                    )
+        connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS one_incident_per_client_check "
+            "ON client_checks(incident_id) WHERE incident_id IS NOT NULL"
+        )
         connection.execute(
             """CREATE UNIQUE INDEX IF NOT EXISTS one_open_incident_per_fault
                ON incidents(fault_type, resource_id) WHERE status = 'observed'"""

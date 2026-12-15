@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import secrets
 import threading
+import json
 
 from flask import Flask, jsonify, render_template, request, session
 
 from netrevive.controls import get_controls, set_control
+from netrevive.client_diagnostics import latest as latest_client_check
+from netrevive.client_diagnostics import save as save_client_check, verify_incident
 from netrevive.database import connect, get_baseline, initialize
 from netrevive.detection import FAULTS
 from netrevive.recovery import RecoveryBlocked, recover_one
@@ -95,7 +98,12 @@ def create_app(*, start_monitor: bool = False) -> Flask:
             average_ms = db.execute(
                 "SELECT AVG(duration_ms) FROM incidents WHERE config_verified=1 AND duration_ms IS NOT NULL"
             ).fetchone()[0]
+            client_check = latest_client_check(db)
+        current["client_connectivity"] = (client_check["result"] if client_check and
+                                           client_check["fresh"] else
+                                           "stale" if client_check else "not_measured")
         return jsonify({"live": current, "controls": controls,
+                        "client_check": client_check,
                         "incidents": [dict(row) for row in rows], "incident_counts": counts,
                         "snapshots": snapshots,
                         "baseline_id": baseline["snapshot"]["id"] if baseline else None,
@@ -128,6 +136,36 @@ def create_app(*, start_monitor: bool = False) -> Flask:
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify(controls)
+
+    @app.post("/api/client-check")
+    def client_check_route():
+        if not csrf_ok():
+            return jsonify({"error": "Invalid request token"}), 403
+        data = request.get_json(silent=True) or {}
+        report_text = data.get("report", "")
+        if not isinstance(report_text, str) or len(report_text) > 2048:
+            return jsonify({"error": "Diagnostic report is too large"}), 400
+        try:
+            report = json.loads(report_text)
+            with connect() as db:
+                initialize(db)
+                result = save_client_check(db, report)
+        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"result": result["result"], "checked_at": result["checked_at"]})
+
+    @app.post("/api/verify-client")
+    def verify_client_route():
+        if not csrf_ok():
+            return jsonify({"error": "Invalid request token"}), 403
+        incident_id = (request.get_json(silent=True) or {}).get("incident_id")
+        try:
+            with connect() as db:
+                initialize(db)
+                result = verify_incident(db, incident_id)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 409
+        return jsonify(result)
 
     @app.post("/api/recover")
     def recover_route():

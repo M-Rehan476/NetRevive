@@ -1,8 +1,10 @@
 """Monitoring service tests use mocked RouterOS responses."""
 
 import copy
+from datetime import datetime, timezone
 
 from netrevive import service
+from netrevive.client_diagnostics import save as save_client_check
 from netrevive.database import approve_baseline, connect, initialize, save_snapshot
 from netrevive.routeros import RouterError
 from netrevive.snapshot import build_snapshot
@@ -36,11 +38,17 @@ def test_live_poll_records_fault_and_outage_does_not_clear_it(tmp_path, monkeypa
     assert first["reachability"] == "available"
     assert first["configuration"] == "fault"
     assert first["client_connectivity"] == "not_measured"
+    with connect(db_path) as db:
+        save_client_check(db, {"schema": 1,
+                               "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                               "address": "10.77.20.200", "gateway": "10.77.20.1",
+                               "gateway_ping": True, "internet_ping": True, "dns_ok": True})
     assert first["incident_changes"]["opened"]
     Router.fail = True
     outage = service.poll_once()
     assert outage["reachability"] == "unavailable"
     assert outage["configuration"] == "unknown"
+    assert outage["client_connectivity"] == "healthy"
     with connect(db_path) as db:
         assert db.execute("SELECT COUNT(*) FROM incidents WHERE status='observed'").fetchone()[0] == 1
 

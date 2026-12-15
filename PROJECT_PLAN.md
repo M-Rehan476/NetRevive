@@ -68,19 +68,21 @@ The live dashboard control endpoint also successfully set manual mode, pause and
 **Gate/tests:** real success and failure incident records accurately represent outcomes.
 
 Independent console diagnostics after all four repairs passed: the client lease and default route were present, gateway and external IP pings each received 3/3 replies, and `example.com` resolved. These checks are separate from the incident records because they were not run immediately after each repair. Integrating repeatable client verification and failure cases remains open.
+The fixed client probe now produces a timestamped report from the Ubuntu console. The localhost dashboard imports the operator-provided report, stores its fixed fields, and expires the current health label after two minutes. A real report passed gateway, external IP and DNS checks; the dashboard showed healthy client status, then showed stale when the first report aged out. Associating a fresh report with a specific new repair incident remains open.
+An explicit incident verification action now requires a fresh client report measured after the repair and within ten minutes. A fifth controlled NAT incident was repaired and read back on CHR, then the fresh Ubuntu report passed all client checks; incident #5 records both configuration and client verification. Historical incidents #1–#4 remain client-unmeasured. Failure-path validation is still needed.
 
 ## Phase 8 — dashboard
 
 - [ ] Build restrained localhost Flask UI with real status, incidents, topology, snapshots, diagnostics and automation controls.
 - [ ] Protect state-changing endpoints appropriately.
 
-Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, resource metrics, managed settings, incident history, snapshots, and controls render. CSRF-protected POST endpoints, localhost Host restriction, and fixed fault allowlist are tested. Independent client diagnostics and live recovery evidence remain pending before marking this phase complete.
+Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, resource metrics, managed settings, incident history, snapshots, controls, and manually imported Ubuntu client diagnostics render. CSRF-protected POST endpoints, localhost Host restriction, fixed fault allowlist, and strict diagnostic schema are tested. Client report import was live verified; the form is operator driven and has no continuous guest agent. Further failure-path and visual validation remain before marking this phase complete.
 
 **Gate/tests:** displayed values trace to live reads or database; unavailable data shown as unavailable.
 
 ## Phase 9 — validation
 
-- [x] Run Pytest and documented live failure demonstrations for all four faults. Four real incidents resolved with one verified configuration repair each; client verification remains unmeasured.
+- [x] Run Pytest and documented live failure demonstrations for all four faults. Four original incidents resolved with configuration verification; a fifth NAT demonstration also has fresh post-repair client verification.
 - [ ] Test disconnections, multiple faults, retries, control modes and security boundaries.
 
 **Gate/tests:** repeatable results and known limitations recorded.
@@ -97,4 +99,4 @@ Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, re
 
 ## Pending decisions
 
-Independent client verification mechanism for recovery; HTTPS certificate approach; criteria for enabling automatic mode after further live safety tests. Student specifically approved the scoped recovery account and four reversible live fault demonstrations after the earlier broad request was rejected.
+Continuous client verification mechanism (current operator import is manual); HTTPS certificate approach; criteria for enabling automatic mode after further live safety tests. Student specifically approved the scoped recovery account and four reversible live fault demonstrations after the earlier broad request was rejected.

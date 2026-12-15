@@ -2,7 +2,7 @@
 
 Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
 
-**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The localhost Flask dashboard continuously reads the real CHR and displays live status, managed services, snapshots, and incidents. Each of the four named faults was separately induced on the real CHR, detected, repaired and verified by readback; incidents #1–#4 record success. Independent Ubuntu client gateway, internet, and DNS checks passed after all repairs. Automatic recovery remains off.
+**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The localhost Flask dashboard continuously reads the real CHR and displays live status, managed services, snapshots, and incidents. Each of the four named faults was separately induced on the real CHR, detected, repaired and verified by readback. A fifth NAT repair also has a fresh Ubuntu client check recorded against its incident. Automatic recovery remains off.
 
 ## Verified lab
 
@@ -27,7 +27,7 @@ From **Windows PowerShell** in this project directory, after both VirtualBox VMs
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-Open `http://127.0.0.1:5000/` after starting the dashboard. The probe reads fixed REST menus and prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into ignored `netrevive.sqlite3`; capture alone never approves a baseline. The monitor compares against approved snapshot #2 and records deduplicated observation incidents. The dashboard reports router reachability, selected configuration health, and client connectivity separately. Client connectivity is currently `not measured`; a DHCP lease is not treated as proof of a working client. See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [BASELINE_REVIEW.md](BASELINE_REVIEW.md). `.env` contains local credentials and is ignored by Git; `.env.example` describes the fields. Recreate the Python environment with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
+Open `http://127.0.0.1:5000/` after starting the dashboard. The probe reads fixed REST menus and prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into ignored `netrevive.sqlite3`; capture alone never approves a baseline. The monitor compares against approved snapshot #2 and records deduplicated observation incidents. The dashboard reports router reachability, selected configuration health, and client connectivity separately. A fixed Ubuntu console probe produces a report that can be imported into the local dashboard; the label turns stale after two minutes. A DHCP lease alone is never proof of working connectivity. See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [BASELINE_REVIEW.md](BASELINE_REVIEW.md). `.env` contains local credentials and is ignored by Git; `.env.example` describes the fields. Recreate the Python environment with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Planned application
 

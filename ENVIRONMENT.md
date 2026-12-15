@@ -6,6 +6,10 @@
 
 **Post-repair client update:** with student approval, the forgotten Ubuntu `netrevive` password was reset through the Ubuntu Server ISO recovery shell and shared only in chat. The ISO was ejected and the installed Ubuntu 24.04.5 disk booted; login succeeded. Client `enp0s3` had `10.77.20.200/24` UP, default route via `10.77.20.1`, 3/3 ping replies from the gateway and `1.1.1.1`, and IPv4 DNS results for `example.com`. These are independent checks after all four repairs; the dashboard and incident records do not ingest them yet. Only NetRevive-Client was rebooted for the reset.
 
+**Client diagnostic application update:** the fixed console probe was run transiently on NetRevive-Client at 2026-12-15 15:56:16 UTC. Its output reported `10.77.20.200`, gateway `10.77.20.1`, gateway ping=true, external IP ping=true, DNS=true. The localhost dashboard accepted the operator-imported report and showed client healthy while CHR reachability/configuration were healthy; after two minutes the prior report had changed to stale as designed. The diagnostic did not change guest networking or install a guest agent. Per-incident client verification remains unknown.
+
+**Incident-linked client update:** a repeated approved NAT fault became incident #5 and was repaired/read back against baseline #2. A new client report at 2026-12-15 16:02:53 UTC passed the same fixed checks. The dashboard attached it only to incident #5, which now has both configuration and client verification. The application remained `monitor_only`; incidents #1–#4 are still client-unmeasured.
+
 Read-only host inspection. `Get-CimInstance` and `Get-NetAdapter` were sandbox-denied initially; targeted read-only elevation returned hardware/storage data. No physical network or VM settings were changed.
 
 | Item | Observation | Status / limit |

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from netrevive.client_diagnostics import current_status
 from netrevive.database import connect, get_baseline, initialize
 from netrevive.detection import detect_faults
 from netrevive.incidents import record_detection
@@ -13,14 +14,15 @@ def poll_once() -> dict:
     with connect() as db:
         initialize(db)
         baseline = get_baseline(db)
+        client_connectivity = current_status(db)
     if baseline is None:
         return {"reachability": "not_checked", "configuration": "unavailable",
-                "message": "No approved baseline", "client_connectivity": "not_measured"}
+                "message": "No approved baseline", "client_connectivity": client_connectivity}
     try:
         raw = RouterOSClient(load_settings()).snapshot()
     except RouterError as exc:
         return {"reachability": "unavailable", "configuration": "unknown",
-                "message": str(exc), "client_connectivity": "not_measured"}
+                "message": str(exc), "client_connectivity": client_connectivity}
 
     snapshot = build_snapshot(raw)
     result = detect_faults(snapshot, baseline["snapshot"])
@@ -45,5 +47,5 @@ def poll_once() -> dict:
                         if isinstance(leases, list) else None,
         "route_count": len(routes) if isinstance(routes, list) else None,
         "incident_changes": changes,
-        "client_connectivity": "not_measured",
+        "client_connectivity": client_connectivity,
     }

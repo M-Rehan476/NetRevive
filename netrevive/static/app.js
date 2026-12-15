@@ -42,6 +42,10 @@ function render(data){const live=data.live||{},controls=data.controls||{},router
   text('reachability',title(live.reachability));setTone('reachability',live.reachability);
   text('configuration',title(live.configuration));setTone('configuration',live.configuration);
   text('client',title(live.client_connectivity));text('open-incidents',(data.incident_counts||{}).observed||0);
+  setTone('client',live.client_connectivity==='healthy'?'healthy':live.client_connectivity==='degraded'?'fault':'unknown');
+  const check=data.client_check;
+  text('client-age',check?`${check.source} · ${check.fresh?'Current':'Stale'} at ${check.checked_at}`:'Requires independent Ubuntu diagnostic');
+  text('client-detail',check?`Address ${check.address}; gateway ${check.gateway}; gateway ping ${check.gateway_ping?'pass':'fail'}; internet ping ${check.internet_ping?'pass':'fail'}; DNS ${check.dns_ok?'pass':'fail'}.`:'No client report imported.');
   text('checked-at',live.checked_at?`Last checked ${live.checked_at}`:(live.message||'Waiting for first poll'));
   text('router-name',router.identity||'CHR');text('version',router.version);text('uptime',router.uptime);text('cpu',router.cpu_load==null?'—':`${router.cpu_load}%`);
   const total=Number(router.total_memory),free=Number(router.free_memory);text('memory',total&&free?`${((total-free)/1048576).toFixed(0)} / ${(total/1048576).toFixed(0)} MiB`:'—');
@@ -58,4 +62,6 @@ byId('refresh').onclick=refreshNow;
 byId('save-mode').onclick=async()=>{try{await post('/api/control',{key:'automation_mode',value:byId('mode').value,confirmation:byId('confirmation').value});showMessage('Mode saved.');await load();}catch(e){showMessage(e.message);}};
 byId('save-pause').onclick=async()=>{try{await post('/api/control',{key:'paused',value:String(byId('paused').checked)});showMessage('Pause control saved.');await load();}catch(e){showMessage(e.message);}};
 byId('save-emergency').onclick=async()=>{try{await post('/api/control',{key:'emergency_stop',value:String(byId('emergency').checked)});showMessage('Emergency stop saved.');await load();}catch(e){showMessage(e.message);}};
+byId('import-client').onclick=async()=>{try{const result=await post('/api/client-check',{report:byId('client-report').value.trim()});showMessage(`Client report imported: ${result.result}.`);byId('client-report').value='';await load();}catch(e){showMessage(e.message);}};
+byId('verify-client').onclick=async()=>{try{const result=await post('/api/verify-client',{incident_id:Number(byId('verify-incident-id').value)});showMessage(`Incident #${result.incident_id} client check: ${result.client_verified?'pass':'fail'}.`);await load();}catch(e){showMessage(e.message);}};
 load();setInterval(load,5000);

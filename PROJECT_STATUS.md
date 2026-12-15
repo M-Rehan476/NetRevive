@@ -1,6 +1,6 @@
 # Project status — 2026-12-15
 
-**Current phase:** Phase 6 four-fault live recovery verified; Phase 8 localhost dashboard running. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. Independent post-repair Ubuntu client checks passed. Broader failure testing remains pending.
+**Current phase:** Four-fault live manual recovery verified; localhost dashboard running with time-limited Ubuntu client reports. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. Broader failure testing remains pending. The required local project is approximately 80% complete; this is an estimate based on Phases 1–5 complete, Phases 6–8 substantially implemented with one fully verified recovery incident, and Phases 9–10 still needing validation and final packaging. Optional Phase 11 is excluded.
 
 ## Verified lab
 
@@ -27,10 +27,14 @@
 - Exercised the live dashboard's session-token protected control endpoint: selected manual mode, enabled pause and emergency stop, then restored emergency stop off, pause off and `monitor_only`. A scan of 27 Git-tracked files found neither REST password; `.env`, SQLite, and dashboard screenshots remain ignored.
 - With student approval, reset only the Ubuntu `netrevive` login through the Ubuntu Server ISO recovery shell. Mounted the installed `/dev/sda2` root, changed the account password in a chroot, unmounted, ejected the ISO, and booted the installed disk. Login with the new password succeeded. The password was given to the student in chat and is not stored in project files, screenshots, or logs.
 - **Independent post-repair client check:** `ip -br address show enp0s3` showed `10.77.20.200/24` UP; `ip route` showed default via `10.77.20.1`. `ping -c 3 10.77.20.1` and `ping -c 3 1.1.1.1` each returned 3/3 with 0% loss. `getent ahostsv4 example.com` returned IPv4 addresses. These were measured after the four repairs and prove the current end-to-end path works; they do not retroactively set per-incident `client_verified`, which remains null.
+- Added a fixed Ubuntu probe for interface IPv4, default route, gateway ping, external IP ping, and DNS resolution. `scripts/run-client-probe.ps1` runs it transiently in an already authenticated Ubuntu console and saves an ignored screenshot; it does not install a guest agent or change VM networking. A local CSRF-protected dashboard form imports only this report schema into `client_checks` SQLite history. The dashboard computes `healthy` only when the client address/gateway and all three traffic tests pass, and marks a report `stale` after two minutes. Importing a report never marks older incidents client-verified.
+- The repeatable script produced a real Ubuntu report at 2026-12-15 15:56:16 UTC: `10.77.20.200`, gateway `10.77.20.1`, gateway ping=true, internet ping=true, DNS=true. The localhost dashboard accepted the operator-imported report and showed client `healthy`, router available, configuration healthy, and `monitor_only`. A preceding report was observed turning `stale` after two minutes while router status remained healthy. No credential was in the report or screenshot.
+- Added an explicit incident-client verification action. It accepts only a fresh report measured after a configuration-verified repair and within ten minutes; an old or pre-repair report cannot be attached, and one report can verify only one incident. Repeated the approved isolated NAT fault as incident **#5**. The live demo detected it, repaired it, read back approved baseline #2, and restored `monitor_only`. A new Ubuntu report at 2026-12-15 16:02:53 UTC again passed address, gateway, external IP ping and DNS. The dashboard imported it and recorded incident #5 with `config_verified=1`, `client_verified=1`, plus a client verification row. Incidents #1–#4 remain client-unmeasured.
+- Final checks: 41 constructed-response/temporary-database Pytest cases passed. A live read-only monitor pass showed CHR available, configuration healthy, zero open incidents, client report stale after its two-minute window, and no repair attempted. Dashboard HTTP returned 200 and its API still showed incident #5 verified on configuration and client sides with `monitor_only`. Source/docs scan found no known Ubuntu/admin password fragment.
 
 ## Pending
 
-- Independent Ubuntu client diagnostics are not connected to the dashboard or repair verifier. The dashboard still shows client connectivity as `not_measured` even though manual post-repair client checks passed; per-incident `client_verified` remains null.
+- Ubuntu client diagnostics reach the dashboard through an operator-imported console report. They are not collected continuously; a report can verify one named recent repair when the operator selects its incident ID. Incident #5 has this proof; incidents #1–#4 remain client-unmeasured. Reports expire from the current health label after two minutes and stay in history.
 - Automatic recovery, simultaneous live faults, and router outage during a repair have not been live tested. Mocked tests cover important safety and outage paths. Keep automatic mode off until those checks and a separate decision.
 - RouterOS DNS relay is not enabled; the approved DNS baseline is the DHCP network offer `1.1.1.1`.
 - Improve REST transport to certificate-validated HTTPS before any access beyond the isolated host-only link.
@@ -43,4 +47,4 @@
 
 ## Exact next action
 
-Connect independent Ubuntu client diagnostics to the application and incident verification, then test failure and control boundaries before considering automatic recovery. Keep `monitor_only` as the running mode.
+Test live failure and control boundaries, including router outage and a failed repair readback, before considering automatic recovery. Keep `monitor_only` as the running mode, and do not retroactively verify incidents #1–#4.
