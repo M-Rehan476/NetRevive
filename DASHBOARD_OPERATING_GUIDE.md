@@ -40,12 +40,12 @@ These commands check the LAN gateway, outbound IP reachability and DNS resolutio
 ## Viva demonstration
 
 1. Show the healthy Overview and point out approved baseline #2 and the independent health results.
-2. After the controlled live automatic-recovery tests are approved and pass, enable Automatic recovery with the explicit phrase. In WinBox, change **one** approved client-side setting using the exact command and rollback in [DEMO_GUIDE.md](DEMO_GUIDE.md).
+2. With the operator's approval for that demonstration, enable Automatic recovery with the explicit phrase. In WinBox, change **one** approved client-side setting using the exact command and rollback in [DEMO_GUIDE.md](DEMO_GUIDE.md). All four settings passed separate live automatic tests on 2026-12-15.
 3. Watch Overview show detection and repair, then show the new row under Incidents. Do not call a recovery verified until the incident shows the router readback result.
 4. Run the Ubuntu commands above. If you need the dashboard to record client verification against that incident, run and import a fresh probe report after the repair and link it to that incident.
 5. Restore **Monitor only**, confirm no active faults, check that management remains reachable, and leave emergency stop off unless a problem requires it.
 
-The four prior real-router demonstrations used **manual** recovery. Automatic recovery is implemented but has **not yet been demonstrated live**. Until its separate approval and tests, show the manual demo honestly and explain the automatic logic and safeguards without claiming a live automatic success.
+The first four real-router demonstrations used **manual** recovery. Four later controlled demonstrations used the dashboard monitor's **automatic** recovery, with one new incident and verified router readback for each. The Ubuntu report attached to automatic incident #9 passed after the client LAN repair. Incidents #6–#8 have no incident-specific Ubuntu result. Leave Monitor only selected when the demo ends.
 
 ## If a result looks wrong
 

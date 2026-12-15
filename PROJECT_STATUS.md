@@ -1,6 +1,6 @@
 # Project status — 2026-12-15
 
-**Current phase:** Four-fault live manual recovery verified; the simplified four-section localhost dashboard is running with time-limited Ubuntu client reports. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. Live automatic recovery and broader failure testing remain pending. The required local project is approximately 80% complete; this is an estimate based on Phases 1–5 complete, Phases 6–8 substantially implemented with one fully verified recovery incident, and Phases 9–10 still needing validation and final packaging. Optional Phase 11 is excluded.
+**Current phase:** Four-fault live manual and automatic recovery verified; the simplified four-section localhost dashboard is running with time-limited Ubuntu client reports. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. Broader failure/control testing and final academic packaging remain pending. The required local project is approximately 85% complete; this is an estimate based on Phases 1–8 implemented with real-router evidence and Phases 9–10 still needing further validation and packaging. Optional Phase 11 is excluded.
 
 ## Verified lab
 
@@ -34,20 +34,20 @@
 
 ## Pending
 
-- Ubuntu client diagnostics reach the dashboard through an operator-imported console report. They are not collected continuously; a report can verify one named recent repair when the operator selects its incident ID. Incident #5 has this proof; incidents #1–#4 remain client-unmeasured. Reports expire from the current health label after two minutes and stay in history.
-- Automatic recovery, simultaneous live faults, and router outage during a repair have not been live tested. Mocked tests cover important safety and outage paths. Keep automatic mode off until those checks and a separate decision.
+- Ubuntu client diagnostics reach the dashboard through an operator-imported console report. They are not collected continuously; a report can verify one named recent repair when the operator selects its incident ID. Incidents #5 and #9 have this proof; incidents #1–#4 and #6–#8 remain client-unmeasured. Reports expire from the current health label after two minutes and stay in history.
+- Automatic recovery passed one-at-a-time live tests for all four approved faults. Simultaneous live faults, router outage during a repair, failed readback, and live control-blocking boundaries remain to be tested. Keep the running mode `monitor_only` outside an authorized demo.
 - RouterOS DNS relay is not enabled; the approved DNS baseline is the DHCP network offer `1.1.1.1`.
 - Improve REST transport to certificate-validated HTTPS before any access beyond the isolated host-only link.
 
 ## Limits
 
-- Router WAN, host management, and Ubuntu client LAN were tested separately. Automatic mode is implemented but has not been live tested; the dedicated recovery account and four manual repairs were verified.
+- Router WAN, host management, and Ubuntu client LAN were tested separately. Automatic mode also passed four one-at-a-time live recovery tests; the dedicated recovery account and four manual repairs were previously verified.
 - Ubuntu's VMSVGA boot log reported an unsupported vmwgfx hypervisor warning; the installed Server console and tested networking work. Do not change host security settings to address the warning.
 - Python and Git work by direct path but are absent from this tool shell's PATH.
 
 ## Exact next action
 
-Test live failure and control boundaries, including router outage and a failed repair readback, before considering automatic recovery. Keep `monitor_only` as the running mode, and do not retroactively verify incidents #1–#4.
+Test live failure and control boundaries, including router outage and a failed repair readback, before relying on automatic recovery for an unattended deployment. Keep `monitor_only` as the running mode outside an authorized demo, and do not retroactively verify incidents #1–#4 or #6–#8.
 
 
 ## Dashboard visual redesign - 2026-12-15
@@ -71,3 +71,20 @@ The student approved a presentation-focused simplification that preserves existi
 Verification: `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 41/41. `git diff --check` reported no whitespace errors. All 25 JavaScript element IDs were found in the template. Read-only localhost page returned HTTP 200 with four sections and the logo; `/api/status` reported router `available`, configuration `healthy`, Ubuntu `stale`, approved baseline #2, five incidents, `monitor_only`, pause false and emergency stop false. Desktop and 500px headless Chrome screenshots were visually inspected. Interactive browser automation was unavailable, so a full click-through of controls remains unverified in this session. [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) explains operation and demo limits. No live fault or automatic repair was attempted.
 
 **Exact next action:** obtain explicit approval for controlled, one-at-a-time live automatic recovery tests of the four approved CHR faults, then verify each incident and baseline restoration and return to `monitor_only`. Do not call automatic recovery live demonstrated before these tests pass.
+
+## Live automatic recovery validation - 2026-12-15
+
+The student explicitly approved four one-at-a-time live automatic fault tests on only the isolated `NetRevive-Router`. The new reproducible `netrevive.auto_demo` harness requires the exact CHR management URL, healthy approved baseline #2, a fixed writer allowlist target, Monitor only, pause off and emergency stop off before each injection. It temporarily chooses automatic mode, changes one approved property through the host-only REST link, then waits for the existing dashboard monitor to create and repair an incident **without a manual repair call**. In `finally`, it returns to `monitor_only`, rolls back a remaining fault if needed and verifies the full baseline. The running monitor's `checked_at` advanced over a 12-second preflight, proving the background loop was active.
+
+| Incident | Fault | Automatic attempts | Router readback | Duration | Incident-specific Ubuntu check |
+| --- | --- | ---: | --- | ---: | --- |
+| #6 | Managed NAT disabled | 1 | Passed | 66 ms | Not measured |
+| #7 | DHCP server disabled | 1 | Passed | 44 ms | Not measured |
+| #8 | Client DNS offer changed | 1 | Passed | 41 ms | Not measured |
+| #9 | Client LAN ether2 disabled | 1 | Passed | 176 ms | Passed after repair |
+
+Every case ended with a live snapshot exactly matching approved baseline #2. Windows management ping returned true before and after the LAN test. At 2026-12-15 17:32:52 UTC the existing Ubuntu console probe reported `10.77.20.200`, gateway `10.77.20.1`, gateway ping=true, internet ping=true and DNS=true. The localhost dashboard accepted that fresh report and linked it to incident #9 (`client_verified=1`); the report cannot be reused for #6–#8. Final API and read-only monitor showed router available, configuration healthy, zero active faults, baseline #2, `monitor_only`, pause false and emergency stop false. The 41 existing Pytest cases passed. The displayed Ubuntu health will become stale after two minutes as designed.
+
+These live faults were injected through the lab REST link, not by clicking WinBox. The automatic monitor and recovery path were genuine. A future viva rehearsal should exercise the WinBox operator steps. Simultaneous faults, a router outage during repair, failed readback and live control-blocking tests are still open; do not claim those boundaries have been demonstrated.
+
+**Exact next action:** rehearse the WinBox → automatic detection → recovery → Ubuntu → incident path on one approved fault, then validate remaining failure/control boundaries and finish the academic package. Keep `monitor_only` outside the authorized rehearsal.

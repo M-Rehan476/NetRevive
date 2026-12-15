@@ -53,36 +53,36 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 ## Phase 6 — detection and controlled recovery
 
 - [x] Implement four resource-specific comparisons and manual repair operations. All four produced real CHR incidents and verified configuration readbacks in one-at-a-time isolated tests.
-- [ ] Add monitor-only default, opt-in auto mode, pause/resume, emergency stop, bounded retries, cooldown and incident deduplication.
+- [x] Add monitor-only default, opt-in auto mode, pause/resume, emergency stop, bounded retries, cooldown and incident deduplication. All four faults passed one-at-a-time live automatic repair; broader failure/control boundaries remain in Phase 9.
 
-Read-only comparisons, SQLite observation incidents, four fixed-property repair operations, control persistence, cooldown, attempt limits, and readback verification are implemented; 36 constructed-response tests pass. `netrevive.monitor` compares against approved baseline #2. Student specifically approved the separate source-restricted repair account and one-at-a-time live tests. NAT, DHCP, DNS offer, and client LAN faults each produced a real incident and verified repair; baseline configuration was restored after every test. Automatic mode remains off. Its opt-in, pause, emergency stop and retry boundaries have mocked coverage but need further live control testing before completing this phase.
-The live dashboard control endpoint also successfully set manual mode, pause and emergency stop, then restored monitor-only, unpaused and emergency stop off. Repair blocking under those controls remains covered by constructed-response tests; automatic recovery was not enabled or live tested.
+Read-only comparisons, SQLite observation incidents, four fixed-property repair operations, control persistence, cooldown, attempt limits, and readback verification are implemented; the current suite has 41 tests. `netrevive.monitor` compares against approved baseline #2. Student specifically approved the separate source-restricted repair account and one-at-a-time live tests. NAT, DHCP, DNS offer, and client LAN faults each produced a real incident and verified repair in manual mode; later each also passed automatic recovery through the running monitor. Baseline configuration was restored after every test and the running mode is Monitor only. Pause, emergency stop and retry boundaries have constructed-response coverage but need further live failure/control testing in Phase 9.
+The live dashboard control endpoint previously set manual mode, pause and emergency stop, then restored monitor-only, unpaused and emergency stop off. Repair blocking under those controls remains covered by constructed-response tests.
 
 **Gate/tests:** mocked edge cases and real controlled configuration faults; WAN/management untouched.
 
 ## Phase 7 — verification and incidents
 
-- [ ] Read back corrected properties, run separate client diagnostics, record duration/results/errors.
+- [x] Read back corrected properties, run separate client diagnostics, record duration/results/errors. Live incidents #5 and #9 have separate post-repair Ubuntu verification.
 - [ ] Handle stale leases, DNS caches, existing NAT sessions, simultaneous faults, router outage.
 
 **Gate/tests:** real success and failure incident records accurately represent outcomes.
 
 Independent console diagnostics after all four repairs passed: the client lease and default route were present, gateway and external IP pings each received 3/3 replies, and `example.com` resolved. These checks are separate from the incident records because they were not run immediately after each repair. Integrating repeatable client verification and failure cases remains open.
-The fixed client probe now produces a timestamped report from the Ubuntu console. The localhost dashboard imports the operator-provided report, stores its fixed fields, and expires the current health label after two minutes. A real report passed gateway, external IP and DNS checks; the dashboard showed healthy client status, then showed stale when the first report aged out. Associating a fresh report with a specific new repair incident remains open.
+The fixed client probe produces a timestamped report from the Ubuntu console. The localhost dashboard imports the operator-provided report, stores its fixed fields, and expires the current health label after two minutes. A real report passed gateway, external IP and DNS checks; the dashboard showed healthy client status, then showed stale when the first report aged out. Fresh reports were later linked to repaired incidents #5 and #9.
 An explicit incident verification action now requires a fresh client report measured after the repair and within ten minutes. A fifth controlled NAT incident was repaired and read back on CHR, then the fresh Ubuntu report passed all client checks; incident #5 records both configuration and client verification. Historical incidents #1–#4 remain client-unmeasured. Failure-path validation is still needed.
 
 ## Phase 8 — dashboard
 
-- [ ] Build restrained localhost Flask UI with real status, incidents, topology, snapshots, diagnostics and automation controls.
-- [ ] Protect state-changing endpoints appropriately.
+- [x] Build restrained localhost Flask UI with real status, incidents, topology, snapshots, diagnostics and automation controls.
+- [x] Protect state-changing endpoints appropriately with local binding, CSRF checks and fixed repair targets.
 
-Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, resource metrics, managed settings, incident history, snapshots, controls, and manually imported Ubuntu client diagnostics render. CSRF-protected POST endpoints, localhost Host restriction, fixed fault allowlist, and strict diagnostic schema are tested. Client report import was live verified; the form is operator driven and has no continuous guest agent. Further failure-path and visual validation remain before marking this phase complete.
+Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, resource metrics, managed settings, incident history, snapshots, controls, and manually imported Ubuntu client diagnostics render in four sections. CSRF-protected POST endpoints, localhost Host restriction, fixed fault allowlist, and strict diagnostic schema are tested. Client report import was live verified; the form is operator driven and has no continuous guest agent. Desktop and 500px browser renders were visually inspected. A full interactive browser control walkthrough and failure-state validation remain in Phase 9.
 
 **Gate/tests:** displayed values trace to live reads or database; unavailable data shown as unavailable.
 
 ## Phase 9 — validation
 
-- [x] Run Pytest and documented live failure demonstrations for all four faults. Four original incidents resolved with configuration verification; a fifth NAT demonstration also has fresh post-repair client verification.
+- [x] Run Pytest and documented live fault demonstrations for all four faults in manual and automatic modes. Incidents #6–#9 are genuine one-at-a-time automatic repairs; #9 also has fresh post-repair Ubuntu verification.
 - [ ] Test disconnections, multiple faults, retries, control modes and security boundaries.
 
 **Gate/tests:** repeatable results and known limitations recorded.
@@ -113,3 +113,7 @@ SIMPLIFICATION_REVIEW.md proposes reducing dashboard presentation while preservi
 ## Approved four-section dashboard - 2026-12-15
 
 The student approved the UI-focused simplification. Overview, Incidents, Configurations and Diagnostics are implemented on one page. The four fault rules, baseline and snapshots, manual and automatic controls, router metrics, topology, incident verification/history and Ubuntu report workflow remain available. Detailed IDs, manual controls, raw client import and technical addresses are disclosed on request. The beginner [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) is complete. The existing 41 tests pass, and live page/API readback plus desktop/500px headless Chrome visual checks pass. The Phase 8 gate remains open for interactive control walkthrough and failure-state validation. Phase 6/9 remain open for live automatic fault tests with separate student approval and safe rollback.
+
+## Live automatic four-fault gate - 2026-12-15
+
+With explicit student approval, all four fixed faults passed separate real CHR **automatic** tests. The running dashboard monitor, not a manual repair call, produced incidents #6–#9 with one attempt and verified router readback each; #9 also has a fresh Ubuntu result linked after repair. The test harness restored `monitor_only` and exact baseline #2 after each case; host-only management stayed reachable around the client LAN test. This closes the one-at-a-time automatic happy-path gate. Phase 9 remains open for live outage, failed readback, simultaneous-fault and control-blocking boundaries. The specific WinBox operator path and full interactive dashboard control walkthrough remain rehearsal tasks.

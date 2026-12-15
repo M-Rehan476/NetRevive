@@ -2,7 +2,7 @@
 
 Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
 
-**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The localhost Flask dashboard continuously reads the real CHR and displays live status, managed services, snapshots, and incidents. Each of the four named faults was separately induced on the real CHR, detected, repaired and verified by readback. A fifth NAT repair also has a fresh Ubuntu client check recorded against its incident. Automatic recovery remains off.
+**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The four-section localhost Flask dashboard continuously reads the real CHR. Each of the four named faults was separately induced and verified in both manual and automatic recovery tests. A fresh Ubuntu client report verified automatic client-LAN incident #9 as well as an earlier manual NAT incident #5. The running mode is `monitor_only`.
 
 ## Verified lab
 
@@ -31,7 +31,7 @@ Open `http://127.0.0.1:5000/` after starting the dashboard. Its four sections ar
 
 ## Planned application
 
-NetRevive compares four managed properties with the approved baseline: DHCP server enabled state, client DNS offer, designated NAT rule enabled state, and client LAN interface enabled state. Recovery restricts writes to these four properties, rechecks before PATCH, verifies readback, and records attempts in SQLite. A separate source-restricted RouterOS write identity was specifically approved and installed for the project; all four manual repairs passed live tests. The Flask dashboard presents real router and incident data on localhost. No cloud database or simulated operational data is used.
+NetRevive compares four managed properties with the approved baseline: DHCP server enabled state, client DNS offer, designated NAT rule enabled state, and client LAN interface enabled state. Recovery restricts writes to these four properties, rechecks before PATCH, verifies readback, and records attempts in SQLite. A separate source-restricted RouterOS write identity was specifically approved and installed for the project; all four manual and automatic repairs passed separate live tests. The Flask dashboard presents real router and incident data on localhost. No cloud database or simulated operational data is used.
 
 ## Project records
 

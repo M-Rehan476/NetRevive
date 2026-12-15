@@ -1,5 +1,7 @@
 # NetRevive simplification review
 
+**Historical audit (before the approved redesign and automatic live tests).** The four-section dashboard was implemented later, and one-at-a-time automatic repairs now have real CHR evidence in [PROJECT_STATUS.md](PROJECT_STATUS.md). The findings below record what was true when this review was written.
+
 ## Scope and evidence
 
 This document proposes changes; it applies none. I read the permanent project records, including instructions, context, plan, status, handover, decisions, environment, setup, architecture, baseline, demo/viva guides, development log, README, and design notes. I inspected the current HTML, CSS, JavaScript, Python modules, scripts, and tests. Git was clean at commit 79ddee9 before this document. The existing Pytest suite passed 41/41. A read-only GET of the running dashboard API reported router available, configuration healthy, client report stale, baseline #2, five historical incidents, mode monitor_only, pause false, and emergency stop false. Pytest uses constructed router responses and temporary databases; it is not a live automatic-recovery test.
