@@ -138,3 +138,5 @@ def test_router_error_is_reachability_problem_not_fault(tmp_path, monkeypatch, c
     output = capsys.readouterr()
     assert "Router reachability unavailable" in output.err
     assert "Fault:" not in output.out
+    with connect(db_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM incidents").fetchone()[0] == 0

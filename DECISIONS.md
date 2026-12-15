@@ -4,9 +4,10 @@
 | --- | --- | --- |
 | VirtualBox, CHR RouterOS v7 and Ubuntu Server on one Windows host | Approved and verified, 2026-12-15 | Real two-VM isolated lab consistent with coursework. VMware and its VMs remain unchanged. |
 | RouterOS REST via Python Requests | Approved and read-only probe verified | Direct live router API. HTTP Basic is temporary on isolated host-only management; certificate-validated HTTPS is needed before broader access. |
-| SQLite via built-in `sqlite3` | Approved, pending implementation | Local, simple and portable; no cloud database or ORM. |
+| SQLite via built-in `sqlite3` | Implemented for snapshots and observation incidents | Local, simple and portable; no cloud database or ORM. Existing Phase 5 databases migrate incident observation timestamps in place. |
 | Flask with HTML/CSS/vanilla JavaScript | Approved, pending implementation | Manageable for viva. Bind to localhost and protect state-changing endpoints. |
 | Four named configuration faults | Read-only detection implemented, baseline pending | Disabled designated DHCP, incorrect client DNS offer, disabled managed NAT rule, disabled client LAN interface. No universal fault claim. Missing resources and unrelated changes block repair classification. |
+| Read-only incident lifecycle | Implemented, live fault test pending | One open observation per named fault and resource ID; repeated reads refresh it, and only a complete pass can resolve it. Blocked reads and RouterOS errors leave incidents unchanged. Recovery fields remain empty until actual repair work exists. |
 | NAT WAN, internal client LAN, separate host-only management | Configured and verified | Interface roles were matched by MAC before changes. Management remained reachable after LAN activation. |
 | Monitor-only default; automatic recovery opt-in | Approved, pending implementation | Define emergency stop, cooldown, retry bounds and persistence before enabling any repair. |
 | Lean Ubuntu Server client on a dynamic VDI | Verified | The former 30 GiB free-space target was withdrawn. VDI has 12 GiB virtual capacity and occupied 2.991 GiB on D: after installation; D: retained 13.27 GiB free. |

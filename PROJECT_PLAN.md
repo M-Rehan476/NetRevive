@@ -55,7 +55,7 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 - [ ] Implement four resource-specific comparisons and manual repair operations.
 - [ ] Add monitor-only default, opt-in auto mode, pause/resume, emergency stop, bounded retries, cooldown and incident deduplication.
 
-Read-only comparisons for the four supported faults are implemented and mocked tests pass. `netrevive.monitor` refuses to classify a live router until a baseline is approved. Manual repairs, incident persistence, and safety controls remain open.
+Read-only comparisons for the four supported faults and SQLite observation incidents are implemented; mocked tests pass. `netrevive.monitor` refuses to classify a live router until a baseline is approved. Repeated faults are deduplicated; incomplete or blocked reads do not resolve incidents. Manual repairs and safety controls remain open.
 
 **Gate/tests:** mocked edge cases and real controlled configuration faults; WAN/management untouched.
 

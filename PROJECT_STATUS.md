@@ -1,6 +1,6 @@
 # Project status — 2026-12-15
 
-**Current phase:** Phase 5 baseline approval pending, with Phase 6 read-only fault detection started. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. No baseline is approved; recovery and dashboard work have not started.
+**Current phase:** Phase 5 baseline approval pending, with Phase 6 read-only detection and incident tracking started. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. No baseline is approved; recovery and dashboard work have not started.
 
 ## Verified lab
 
@@ -16,12 +16,13 @@
 - Project-local Python 3.12 virtual environment contains Requests 2.34.2, python-dotenv 1.2.4, and Pytest 9.2.0. `python -m netrevive.probe` returned live RouterOS 7.24.8, uptime, CPU/memory and resource counts without a credential. Three focused Pytest checks passed. Git repository initialized; `.env`, `.venv`, `lab-assets` and `lab-vms` were verified ignored.
 - Phase 5 schema now has snapshots, a one-row approved baseline pointer, settings, incidents and verification tables. Initial settings are `monitor_only`, `paused=false`, `emergency_stop=false`. Live sanitized snapshot **#1** was captured at 2026-12-15 14:20 UTC and passed all 12 configuration checks. Managed IDs and values are in [BASELINE_REVIEW.md](BASELINE_REVIEW.md). SQLite has **zero** approved baseline rows and **zero** incidents. The database is 28,672 bytes and ignored by Git; a direct scan found no REST account password. Seven focused Pytest tests passed. This capture did not rerun Ubuntu connectivity tests.
 - On 2026-12-15 a fresh read-only REST check again returned CHR 7.24.8 with 12/12 configuration checks passing. Every selected resource, router identity, and version matched candidate #1; there were no managed differences. Windows management ping succeeded 4/4. No new snapshot was saved.
-- `netrevive/detection.py` now classifies the four supported faults against an approved snapshot and blocks classification for changed identities, missing resources, unrelated settings, and WAN/management guardrail changes. `netrevive/monitor.py` is a single read-only pass; with no approved baseline it reports detection unavailable and makes no router call. Eighteen mocked/focused Pytest tests pass, including the separate router-outage path. No incident or repair action is implemented.
+- `netrevive/detection.py` classifies the four supported faults against an approved snapshot and blocks classification for changed identities, missing resources, unrelated settings, and WAN/management guardrail changes. `netrevive/monitor.py` is a single read-only pass; with no approved baseline it reports detection unavailable and makes no router call. A router outage is reported separately from a configuration fault. No repair action is implemented.
+- `netrevive/incidents.py` now stores read-only fault observations in SQLite, deduplicates repeated detections, and resolves incidents only after a complete detection pass. Blocked detection and router outages cannot close incidents. Existing local Phase 5 database migrated to add `last_seen_at` and `resolved_at`; it still has snapshot #1, no baseline, zero incidents, and monitor-only settings. Twenty-one focused/mock Pytest tests pass. No router fault was induced in this stage.
 
 ## Pending
 
 - Obtain unambiguous explicit approval for the exact healthy candidate and DNS offer `1.1.1.1` before baseline promotion. An attempted local SQLite promotion was blocked by automatic approval review because “ok continue” was ambiguous under AGENTS.md. The rejected command did not run; baseline remains empty. Recheck the live router immediately before any authorized promotion. RouterOS DNS relay is not enabled.
-- Continue with incident persistence, controlled recovery, dashboard, and live fault tests in the planned stages after their prerequisites. Flask is not installed yet because dashboard work has not begun.
+- Continue with controlled recovery, dashboard, and live fault tests in the planned stages after their prerequisites. Flask is not installed yet because dashboard work has not begun.
 - Improve REST transport to certificate-validated HTTPS before any access beyond the isolated host-only link.
 
 ## Limits

@@ -45,6 +45,8 @@ def initialize(connection: sqlite3.Connection) -> None:
                 fault_type TEXT NOT NULL,
                 resource_id TEXT NOT NULL,
                 detected_at TEXT NOT NULL,
+                last_seen_at TEXT,
+                resolved_at TEXT,
                 status TEXT NOT NULL,
                 previous_json TEXT NOT NULL,
                 expected_json TEXT NOT NULL,
@@ -69,6 +71,17 @@ def initialize(connection: sqlite3.Connection) -> None:
             "INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
             [("automation_mode", "monitor_only"), ("paused", "false"),
              ("emergency_stop", "false")],
+        )
+        # Existing Phase 5 databases predate these incident timestamps.
+        incident_columns = {
+            row["name"] for row in connection.execute("PRAGMA table_info(incidents)")
+        }
+        for name in ("last_seen_at", "resolved_at"):
+            if name not in incident_columns:
+                connection.execute(f"ALTER TABLE incidents ADD COLUMN {name} TEXT")
+        connection.execute(
+            """CREATE UNIQUE INDEX IF NOT EXISTS one_open_incident_per_fault
+               ON incidents(fault_type, resource_id) WHERE status = 'observed'"""
         )
 
 
