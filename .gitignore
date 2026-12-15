@@ -1,0 +1,11 @@
+# Local secrets, runtime state and virtual machines
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.db
+*.sqlite3
+logs/
+lab-assets/
+lab-vms/

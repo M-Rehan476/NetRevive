@@ -1,0 +1,65 @@
+# Development log
+
+## 2026-12-15 — Phase 1 initiation
+
+- Inspected empty `D:\SNA LAB PROJECT`; created all ten requested documentation files. No existing project content was overwritten or deleted.
+- Read-only Windows inspection confirmed OS build, CPU, RAM, disk space, Python/pip/SQLite, Git, VMware installation and active IPv4 routes. Initial sandbox denied WMI/network cmdlets, so read-only targeted elevation was used for hardware/storage; `ipconfig` and `route print` worked without changing settings.
+- Found no conventional VirtualBox installation or host-only adapter. Did not infer anything about powered-off VMware VMs or portable WinBox. No system installation, VM change, physical network change, or application implementation occurred.
+- Consulted official Oracle VirtualBox, MikroTik CHR/REST/WinBox, Ubuntu Server and Python documentation. Drafted reproducible setup steps and documented storage/approval gates.
+- **Tests:** command-level inventory only. Python 3.12.10, pip 25.0.1, SQLite 3.49.1 and Git 2.52.0.windows.1 ran successfully by direct path; `vmrun list` showed zero running VMs; active route check showed no overlap with proposed subnets. No live RouterOS, Ubuntu, API, or application tests.
+- **Remaining:** select sufficient VM storage; confirm existing relevant powered-off VMs; approve and install/verify VirtualBox; configure isolated lab in Phase 2.
+
+## 2026-12-15 — Phase 2 preparation
+
+- Read permanent documentation and student's new instructions. Student reaffirmed VirtualBox and required VMware/VMs to remain unchanged, with interactive stage-by-stage setup.
+- Verified by read-only WMI: firmware virtualization enabled, Windows hypervisor present, six CPU cores, 4.84 GiB free RAM, C: 11.59 GiB and D: 16.43 GiB free; D: uses NTFS. Found Ubuntu 24.04.3 **Desktop** ISO in Downloads root, not a Server ISO. No conventional VirtualBox installation found.
+- Consulted official Oracle 7.2.22 release/download and Hyper-V guidance, MikroTik CHR requirements/download, and Ubuntu Server 24.04 requirements/download. Replaced the unsupported 30 GiB free-space gate with a split-drive, dynamically allocated storage plan and required measurement checkpoints. No installer downloaded, system changes, VM changes, or application code.
+- **Next:** obtain approval for the concrete VirtualBox 7.2.22 installation with host-only driver; install and verify one stage before proceeding.
+
+## 2026-12-15 — VirtualBox installation
+
+- Student approved VirtualBox system installation. Downloaded the official 7.2.22 Windows installer to Downloads; SHA-256 matched Oracle's published checksum and Windows Authenticode reported a valid Oracle America, Inc. signature.
+- Launched elevated installer; student completed its wizard. Installer exited 0. Verified `VBoxManage --version` = `7.2.22r175245`, `list vms` empty, host-only adapter up at `192.168.56.1/24`, installed files 0.231 GiB. C: 11.13 GiB and D: 16.43 GiB free after installation.
+- Found VirtualBox DHCP enabled on host-only management (`192.168.56.101-.254` pool). This must be resolved before attaching router management. No CHR/Ubuntu VMs, client DHCP, or application code yet. `VBoxManage list hostonlynets` returned unknown subcommand; `list hostonlyifs` and `list dhcpservers` provided the needed evidence.
+- **Next:** CHR VDI preparation and approved isolated VM/network configuration; live boot and interface mapping still untested.
+
+## 2026-12-15 — CHR image preparation
+
+- Downloaded official MikroTik CHR long-term v7.24.8 x86-64 VDI ZIP into ignored `lab-assets` and extracted the VDI. The ZIP was 45,222,124 bytes; VDI 53,478,400 bytes. VirtualBox `showmediuminfo` recognized dynamic VDI, 128 MiB virtual capacity, 51 MiB actual disk. D: had 16.33 GiB free afterward.
+- No VM created or booted. VirtualBox default DHCP on management remains enabled pending approval to change virtual networking.
+
+## 2026-12-15 — Router VM created and booted
+
+- Student approved the isolated VirtualBox network changes. Disabled VirtualBox host-only management DHCP (`Enabled: No`). Created `NetRevive-Router` in ignored `lab-vms`, 1 CPU, 512 MiB RAM, BIOS, SATA CHR disk. Verified NIC1 NAT, NIC2 internal `NetRevive-LAN`, NIC3 host-only, with MACs recorded in ENVIRONMENT.md.
+- `VBoxManage startvm` succeeded. Console screenshot showed `MikroTik 7.24.8 (long-term)` and `CHR Login:`. Student is completing first login and setting a private password. In-guest interface mapping, license, management IP and WinBox access remain unverified.
+- Downloaded and extracted official WinBox 4.5 Windows 64-bit ZIP; executable has valid MikroTik signature and reports file version 4.5. Started asynchronous official Ubuntu Server 24.04.5 ISO BITS transfer; no ISO checksum or VM installation yet.
+
+## 2026-12-15 — Management and client VM shell
+
+- RouterOS output matched ether1/2/3 to VirtualBox NAT/internal/host-only adapters by MAC. Student set `192.168.56.10/24` on ether3; Windows ping 4/4 and ARP matched ether3 MAC.
+- Signed WinBox 4.5 connected privately to CHR. Used authenticated VirtualBox console to set MikroTik-documented WinBox source restriction; readback `available-from=192.168.56.0/24` and host-only TCP 8291 still reachable. RouterOS warned legacy `address` keyword is deprecated, but setting succeeded. No password recorded.
+- Created `NetRevive-Client` shell with one internal NIC, 2 CPUs, 2 GiB RAM, BIOS, 12 GiB dynamic VDI (2 MiB initial physical size) and empty DVD. Ubuntu OS has not booted; ISO transfer still in progress.
+- Read-only `/system license print` showed CHR `level: free`; did not record system ID. Official MikroTik documentation confirms 1 Mbit/s sent-traffic limit per interface, suitable for functional tests but not throughput benchmarking.
+- RouterOS `/ip address print` readback showed ether1 dynamic `10.0.2.15/24` and ether3 static `192.168.56.10/24`. Three-packet CHR ping to `1.1.1.1` received 3/3, 0% loss. This verifies router WAN access only.
+
+## 2026-12-15 — Ubuntu Server installer
+
+- Completed official Ubuntu Server 24.04.5 ISO BITS transfer to Downloads and matched its SHA-256 against Ubuntu's published SHA256SUMS. Attached the ISO to the existing `NetRevive-Client` DVD and booted it.
+- Initial boot with 2 vCPUs stalled at `Loading essential drivers`; pause/resume exposed a kernel error. Changed only the new client VM to 1 vCPU and rebooted. The installer reached its language screen without changing Windows Hyper-V, Memory Integrity, VMware, or the physical network.
+- Selected English and US keyboard, standard Server, no network lease until CHR LAN DHCP is configured, blank proxy, default mirror, no online update, and only the new 12 GB VDI. Disabled LVM; reviewed installer plan showing 1 MB BIOS boot partition plus 11.997 GB ext4 `/`, then confirmed installation on that empty VDI.
+- Created local username `netrevive` and hostname `netrevive-client`; a unique password was generated and shared with the student only in chat. Skipped Ubuntu Pro and optional SSH server. The installer reached `Installing system`; first boot and disk usage are pending.
+
+## 2026-12-15 — Ubuntu first boot and client LAN
+
+- Installer reported completion. Ejected the ISO from the running VM's existing virtual DVD (`storageattach ... --medium emptydrive`); then rebooted. Ubuntu 24.04.5 LTS and kernel 6.8.0-139-generic reached a login prompt; local `netrevive` login succeeded. Root filesystem was 11.71 GiB with 38.9% used. Initial boot waited for a lease because the installer had left `enp0s3` down.
+- Rechecked that no host route used `10.77.20.0/24` and VirtualBox host-only DHCP remained off. RouterOS readbacks showed no pre-existing ether2 address, DHCP server, pool, or NAT rule. Assigned `10.77.20.1/24` to ether2; created `netrevive-pool` (`10.77.20.100-200`), DHCP network with gateway `10.77.20.1`/DNS `1.1.1.1`, and enabled `netrevive-dhcp` only on ether2. Readbacks confirmed every setting.
+- Added one managed masquerade rule: `chain=srcnat src-address=10.77.20.0/24 out-interface=ether1 action=masquerade comment=netrevive-managed-nat`. Readback confirmed scope; no existing NAT rules were modified.
+- In Ubuntu, wrote `/etc/netplan/01-netrevive.yaml` for DHCP on its only NIC `enp0s3`, set mode 600, and ran `netplan generate`/`apply`. Ubuntu received `10.77.20.200/24`, route via `10.77.20.1`; CHR lease readback matched Ubuntu MAC `08:00:27:68:90:3E` and hostname `netrevive-client`.
+- Ubuntu `ping -c 3 10.77.20.1` and `ping -c 3 1.1.1.1` each got 3/3, 0% loss. `getent ahostsv4 example.com` returned IPv4 records. Windows `ping -n 4 192.168.56.10` still got 4/4. Client VDI file was 3,211,788,288 bytes (2.991 GiB); WMI free space C: 8,964,509,696 bytes, D: 14,244,179,968 bytes.
+
+## 2026-12-15 — Read-only RouterOS REST integration
+
+- Consulted the current MikroTik REST/user/webserver manuals. Confirmed `www` service was enabled without a source limit, then set `available-from=192.168.56.0/24`. Disabled the plain HTTP index, WebFig, graphs, CRL, SCEP and ACME components, leaving REST on the isolated host-only service. A read-only admin REST identity probe returned `CHR`.
+- Created custom `netrevive-read` group with only `read,api,rest-api` policies, per MikroTik REST requirements. Created dedicated `netrevive-monitor` account limited to `192.168.56.1/32`. Generated a random credential and saved it only in ignored `.env`; did not print it or add it to docs/source. Verified this account could read RouterOS identity, resources, interfaces, addresses, DHCP servers/leases, DNS, NAT and routes. HTTP Basic is temporary and confined to host-only management.
+- Created `.venv` with already-installed Python 3.12.10 and installed only the relevant approved packages: Requests 2.34.2, python-dotenv 1.2.4, Pytest 9.2.0. Added a fixed-endpoint read-only REST client, safe configuration validation/error handling, a compact CLI probe, pinned requirements, `.env.example`, and three focused tests. Live probe returned CHR 7.24.8, uptime, CPU/memory and resource counts. `pytest -q` passed 3/3.
+- Initialized Git under the student's Windows account. A first sandbox-owned empty `.git` folder caused Git's dubious-ownership protection; verified it had no refs, replaced only that empty folder, and reinitialized successfully as the student. `git check-ignore` verified `.env`, `.venv`, `lab-assets`, and `lab-vms` excluded. No commit yet.
