@@ -1,6 +1,6 @@
 # Project status — 2026-12-15
 
-**Current phase:** Phase 4 read-only RouterOS REST integration completed and tested. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. Baseline, recovery, incident database, and dashboard work have not started.
+**Current phase:** Phase 5 SQLite snapshot storage and baseline candidate review. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. No baseline is approved and no recovery or dashboard work has started.
 
 ## Verified lab
 
@@ -14,10 +14,11 @@
 - A later clean `sudo reboot` completed; Ubuntu returned to its 24.04.5 login prompt, systemd reached network online, and CHR still showed the bound `.200` DHCP lease. Ubuntu remains at its login screen.
 - CHR `www` REST service was limited to `192.168.56.0/24`; other plain HTTP web components were disabled, leaving only REST. Created custom `netrevive-read` group with `read,api,rest-api` and no write/reboot/sensitive policies. Created `netrevive-monitor` restricted to source `192.168.56.1/32`; its random credential exists only in the ignored local `.env`. The account successfully read RouterOS identity, resources, interfaces, IP addresses, DHCP server/lease/network, DNS, NAT and routes over host-only HTTP. HTTP Basic is a temporary isolated-lab arrangement; certificate-validated HTTPS remains a security improvement before any broader access.
 - Project-local Python 3.12 virtual environment contains Requests 2.34.2, python-dotenv 1.2.4, and Pytest 9.2.0. `python -m netrevive.probe` returned live RouterOS 7.24.8, uptime, CPU/memory and resource counts without a credential. Three focused Pytest checks passed. Git repository initialized; `.env`, `.venv`, `lab-assets` and `lab-vms` were verified ignored.
+- Phase 5 schema now has snapshots, a one-row approved baseline pointer, settings, incidents and verification tables. Initial settings are `monitor_only`, `paused=false`, `emergency_stop=false`. Live sanitized snapshot **#1** was captured at 2026-12-15 14:20 UTC and passed all 12 configuration checks. Managed IDs and values are in [BASELINE_REVIEW.md](BASELINE_REVIEW.md). SQLite has **zero** approved baseline rows and **zero** incidents. The database is 28,672 bytes and ignored by Git; a direct scan found no REST account password. Seven focused Pytest tests passed. This capture did not rerun Ubuntu connectivity tests.
 
 ## Pending
 
-- Define and approve the exact DNS baseline and managed resource IDs before implementing automatic recovery. In the working lab, DHCP offers `1.1.1.1` directly; RouterOS DNS relay is not enabled.
+- Obtain explicit approval for the exact healthy candidate and DNS offer `1.1.1.1` before baseline promotion. Recheck the live router immediately before promotion. RouterOS DNS relay is not enabled.
 - Add SQLite baseline/incidents, monitoring and controlled recovery, dashboard, and live fault tests in the planned stages. Flask is not installed yet because dashboard work has not begun.
 - Improve REST transport to certificate-validated HTTPS before any access beyond the isolated host-only link.
 
@@ -29,4 +30,4 @@
 
 ## Exact next action
 
-Start Phase 5: design the small SQLite schema for snapshots, approved baseline, incident records and settings, then capture a read-only current snapshot. Require explicit review before promoting any snapshot to the healthy baseline. See PROJECT_PLAN.md and SETUP_GUIDE.md.
+Ask the student to review [BASELINE_REVIEW.md](BASELINE_REVIEW.md) and explicitly approve or correct candidate #1. On approval, recapture live settings, verify they remain healthy and match the reviewed managed values, then promote only the latest snapshot. Do not enable automatic recovery in that step.

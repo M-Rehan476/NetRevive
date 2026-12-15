@@ -2,7 +2,7 @@
 
 Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
 
-**Current state:** the isolated two-VM lab is running and tested. A Windows Python read-only RouterOS REST probe works against the real CHR. Baseline management, automatic recovery, incident database, and dashboard are future phases; the probe does not repair anything.
+**Current state:** the isolated two-VM lab is running and tested. A Windows Python read-only RouterOS REST probe works against the real CHR. SQLite stores a sanitized live snapshot candidate, but no baseline has been approved. Automatic recovery and the dashboard are future phases; the current tools do not repair anything.
 
 ## Verified lab
 
@@ -21,10 +21,11 @@ From **Windows PowerShell** in this project directory, after both VirtualBox VMs
 
 ```powershell
 & '.\.venv\Scripts\python.exe' -m netrevive.probe
+& '.\.venv\Scripts\python.exe' -m netrevive.capture
 & '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-The probe reads identity, resource usage, interfaces, addresses, DHCP, DNS, NAT and routes from RouterOS REST. It prints a compact summary without credentials. `.env` contains the local dedicated account and is ignored by Git; `.env.example` describes the required fields. The Python environment uses the pinned [requirements.txt](requirements.txt). Recreate it on another Windows machine with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
+The probe reads identity, resource usage, interfaces, addresses, DHCP, DNS, NAT and routes from RouterOS REST. It prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into an ignored local `netrevive.sqlite3` database and prints configuration checks. It does not test client connectivity or approve a baseline. See [BASELINE_REVIEW.md](BASELINE_REVIEW.md) for the current candidate. `.env` contains the local dedicated account and is ignored by Git; `.env.example` describes the required fields. The Python environment uses the pinned [requirements.txt](requirements.txt). Recreate it on another Windows machine with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
 ## Planned application
 

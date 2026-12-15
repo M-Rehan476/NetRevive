@@ -45,10 +45,10 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 
 ## Phase 5 — SQLite and baseline
 
-- [ ] Create parameterized schema for incidents, snapshots, approved baseline, settings, verification.
-- [ ] Capture and display snapshot/diff; require explicit approval for healthy baseline promotion.
+- [x] Create parameterized SQLite schema for incidents, snapshots, approved baseline, settings, and verification. Default mode is monitor only.
+- [ ] Promote a live healthy snapshot only after explicit student review and approval. Sanitized snapshot capture, checks, and a managed field diff function are implemented; candidate #1 is pending review.
 
-**Gate/tests:** schema tests and live known-good snapshot, with no secrets.
+**Gate/tests:** seven focused tests passed; live candidate #1 passed 12 configuration checks, contains no REST credential, and has not been approved. Client connectivity is a separate earlier test, not part of this capture.
 
 ## Phase 6 — detection and controlled recovery
 
@@ -90,4 +90,4 @@ Checkboxes represent verified completion, not intent. Each phase depends on the 
 
 ## Pending decisions
 
-Measured Ubuntu VDI growth and final free space; Ubuntu first boot/version; final client LAN subnet and approved DNS values; managed resource identifiers; client verification mechanism; HTTPS certificate approach; dashboard authorization design.
+Explicit approval of the reviewable baseline candidate and DNS offer `1.1.1.1`; independent client verification mechanism for recovery; HTTPS certificate approach; dashboard authorization design.
