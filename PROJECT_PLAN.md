@@ -131,3 +131,5 @@ With explicit student approval, all four fixed faults passed separate real CHR *
 The repeat NAT demonstration on 2026-12-16 exercised the dashboard's automatic-mode confirmation and the live background monitor. Fault injection used the existing lab REST path because Windows automation could not control WinBox. The dashboard rejected a subsequent automatic-mode request without the exact confirmation (HTTP 400) and stayed in Monitor only.
 
 The follow-up live tests covered a paused router VM and simultaneous DNS/NAT faults. The dashboard distinguished the outage from a fault. Emergency Stop and Pause held both live faults at zero attempts. Once recovery resumed, the monitor repaired them on separate polls and returned to the approved baseline. Independent Ubuntu checks passed after both repairs. The unit and local integration suite passed 46 tests.
+
+- [x] Verify the student's end-to-end NAT rehearsal outcome. Incident #13 proves automatic recovery with verified router readback, and the student's post-fault Ubuntu screenshot proves gateway, internet and DNS checks passed. The incident evidence does not identify the fault injection interface.

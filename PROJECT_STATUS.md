@@ -126,3 +126,9 @@ Exported tracked files from commit `ff1228d` and created a new Python 3.12 virtu
 Started a separate instance on a loopback test port. The dashboard and its JavaScript, stylesheet and logo returned HTTP 200. A blank database started in Monitor only with no incidents or approved baseline. The read-only probe against the existing CHR 7.24.8 succeeded. Snapshot #1 passed all 12 configuration checks and remained unapproved. Reused the previously approved snapshot #2 in the test database through a read-only connection to the main database. The fresh app then reported the existing router available and configuration healthy. The check used the read-only account in memory and closed its local server after testing.
 
 The Windows computer-use native pipe was unavailable when checked for WinBox automation. **Exact next action:** perform the WinBox Terminal rehearsal with a hands-on operator. Separate CHR and Ubuntu provisioning remains untested.
+
+## Student rehearsal result - 2026-12-16
+
+During the student walkthrough, dashboard incident **#13** recorded a disabled managed NAT rule at 09:57:27 UTC and automatic recovery at 09:57:30 UTC. Router readback verified the restored configuration. The student reported running the Ubuntu checks after the fault. Their console screenshot shows three successful replies each from `10.77.20.1` and `1.1.1.1`, zero packet loss, and IPv4 answers for `example.com`. This manual evidence is separate from the dashboard's client-report field. The dashboard records what it detected and repaired. The fault injection interface is not part of that incident record.
+
+Returned the live dashboard to Monitor only through its local control endpoint. Readback showed baseline #2, healthy configuration and zero active faults. **Exact next action:** use #13 and the Ubuntu console result as the rehearsal evidence. For the repeatable installation check, provision the two guests in a separate isolated lab.

@@ -202,3 +202,8 @@
 - Exported tracked source at `ff1228d` with `git archive`. Confirmed the export excluded local credentials, the SQLite database and the existing virtual environment. Created a fresh Python 3.12 virtual environment, installed the pinned requirements, ran `python -m pip check`, and ran `python -m pytest -q`. No broken requirements and 46 tests passed.
 - Served the clean dashboard over a separate loopback port and verified HTTP 200 for the dashboard, JS, CSS and logo. Fresh SQLite state defaulted to Monitor only and no approved baseline. Against the current CHR, the read-only probe worked and candidate #1 passed all 12 checks without being approved. Reusing the existing approval for snapshot #2 in the test database enabled a live healthy monitor read. The production database was opened read-only for that copy. The local test listener was then closed.
 - Updated the setup guide with the exact baseline approval command and the limits of the check. The computer-use native pipe returned an error. **Next:** complete the WinBox operator rehearsal. The current app was reinstalled successfully, while independent VM provisioning remains untested.
+
+## 2026-12-16 - Student rehearses automatic NAT recovery
+
+- Read the live dashboard API and verified incident #13 was resolved automatically with verified configuration readback. The student confirmed their Ubuntu checks followed the fault. Their screenshot showed 3/3 gateway and external-IP replies, zero packet loss and successful IPv4 DNS resolution. This was console evidence rather than an imported report.
+- Switched the dashboard back to Monitor only via its local control endpoint and verified healthy baseline #2 with zero active faults.

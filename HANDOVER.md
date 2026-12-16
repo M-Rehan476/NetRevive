@@ -114,3 +114,9 @@ Exported commit `ff1228d` into a test folder under ignored `lab-assets`. It cont
 A temporary loopback HTTP server served the four dashboard sections and three local assets with HTTP 200. The blank database stayed in Monitor only without a baseline or incidents. The existing CHR read-only probe succeeded. Its candidate #1 passed all 12 configuration checks and stayed unapproved. A read-only connection to the main database let the test reuse approved snapshot #2 against the same CHR. The separate dashboard then returned healthy live configuration and zero incidents. No credentials were stored in the export. The temporary HTTP server was closed.
 
 The existing lab remains the viva target. Independent provisioning of fresh VirtualBox guests was outside this test. The Windows automation native pipe still failed to connect. **Exact next action:** rehearse the approved managed NAT fault in WinBox with the student at the terminal, using the demo guide and a bounded recovery window.
+
+## Student rehearsal evidence - 2026-12-16
+
+Incident #13 records automatic restoration of the managed NAT rule and configuration verification. The student's Ubuntu screenshot after the fault shows 3/3 replies from both the gateway and the external IP and successful DNS resolution. This evidence was reviewed separately from the dashboard's client report. The incident does not record which interface introduced the fault. The final dashboard status is Monitor only, baseline #2 healthy, zero faults.
+
+**Exact next action:** show #13 and the Ubuntu terminal results in the viva. A separate installation of the two VMs is the remaining reproduction check.
