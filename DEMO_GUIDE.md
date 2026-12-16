@@ -37,9 +37,11 @@ With separate student approval, `netrevive.auto_demo` tested the same four setti
 
 If the new incident does not show a verified recovery within 30 seconds, turn off Automatic recovery and use the NAT rollback command from the table. Refresh the dashboard to confirm configuration health.
 
-The local test harness is a repeatable backup. Run `& '.\.venv\Scripts\python.exe' -m netrevive.auto_demo nat_disabled --confirm TEST-ISOLATED-CHR-AUTO` (or use one of the other three fault names). It requires the dashboard monitor to be running and starts only when the router exactly matches approved baseline #2 and controls are Monitor only, unpaused and unstopped. It restores the mode and checks for rollback even if the fault request times out. Live outage, failed readback and simultaneous faults remain open.
+The local test harness is a repeatable backup. Run `& '.\.venv\Scripts\python.exe' -m netrevive.auto_demo nat_disabled --confirm TEST-ISOLATED-CHR-AUTO` (or use one of the other three fault names). It requires the dashboard monitor to be running and starts only when the router exactly matches approved baseline #2 and controls are Monitor only, unpaused and unstopped. It restores the mode and checks for rollback even if the fault request times out.
 
 On 2026-12-16 the supervised NAT demonstration produced incident #10 with both router and Ubuntu verification. The operator authorized the assistant to introduce the fault through the isolated REST connection when native WinBox control was unavailable. The actual WinBox Terminal step remains open.
+
+The follow-up safety test verified a live router outage and separate automatic repairs for paired DNS/NAT faults. In Incidents, #11 and #12 show the two verified router readbacks. Pause and Emergency Stop held both faults at zero attempts until cleared. Ubuntu connectivity passed after both repairs. A missing readback during a write is covered by the constructed-response tests. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the measured results.
 
 ## Viva points
 

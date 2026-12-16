@@ -1,6 +1,6 @@
-# Project status — 2026-12-15
+# Project status — 2026-12-16
 
-**Current phase:** Four-fault live manual and automatic recovery verified; the simplified four-section localhost dashboard is running with time-limited Ubuntu client reports. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5. Broader failure/control testing and final academic packaging remain pending. The required local project is approximately 85% complete; this is an estimate based on Phases 1–8 implemented with real-router evidence and Phases 9–10 still needing further validation and packaging. Optional Phase 11 is excluded.
+**Current phase:** Four-fault manual and automatic recovery, a live router outage, paired DNS/NAT recovery and the recovery controls are verified. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5 with a four-section localhost dashboard. Estimated completion is about 90%. The WinBox operator rehearsal and independent reproduction on a separate installation remain open. Optional Phase 11 is excluded.
 
 ## Verified lab
 
@@ -35,7 +35,7 @@
 ## Pending
 
 - Ubuntu client diagnostics reach the dashboard through an operator-imported console report. They are not collected continuously; a report can verify one named recent repair when the operator selects its incident ID. Incidents #5 and #9 have this proof; incidents #1–#4 and #6–#8 remain client-unmeasured. Reports expire from the current health label after two minutes and stay in history.
-- Automatic recovery passed one-at-a-time live tests for all four approved faults. Simultaneous live faults, router outage during a repair, failed readback, and live control-blocking boundaries remain to be tested. Keep the running mode `monitor_only` outside an authorized demo.
+- The live router outage, paired DNS/NAT recovery, Pause and Emergency Stop were verified. Losing the connection during a write was covered with constructed responses. Keep the running mode `monitor_only` outside an authorized demo.
 - RouterOS DNS relay is not enabled; the approved DNS baseline is the DHCP network offer `1.1.1.1`.
 - Improve REST transport to certificate-validated HTTPS before any access beyond the isolated host-only link.
 
@@ -106,3 +106,15 @@ The student asked the assistant to introduce the fault. With native WinBox contr
 The fixed Ubuntu console script (`& '.\scripts\run-client-probe.ps1'`) produced an independent report at 04:36:29 UTC. It showed address `10.77.20.200`, gateway `10.77.20.1` and passing gateway ping, internet ping and DNS. The dashboard accepted the fresh report and linked it to #10. API readback confirmed `config_verified=1` and `client_verified=1`. The router ended healthy on baseline #2 with zero active faults and Monitor only enabled. A later automatic-mode request without the exact confirmation returned HTTP 400 and the mode remained Monitor only.
 
 Updated README startup, the architecture diagram and separate-installation prerequisites. The WinBox click path, live failure cases and a second installation remain open. **Exact next action:** exercise the single managed NAT fault directly from WinBox during an authorized operator rehearsal. Use #10 as the verified REST fallback evidence.
+
+## Live outage, paired failures and recovery controls - 2026-12-16
+
+Fixed the automatic monitor's handling of multiple faults. Previously the first fault could prevent later faults from being tried while it was cooling down or after it reached its attempt limit. The monitor now skips ineligible incidents and attempts at most one write per poll. A router-wide safety failure still blocks all writes. `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 46 tests, including a real loopback transport failure, a constructed missing readback after a write, and constructed paired-fault tests for cooldown and exhausted attempts.
+
+The student approved briefly pausing and resuming only NetRevive-Router. During the pause the live dashboard reported router unavailable, configuration unknown, zero inferred faults and the same ten incidents. Resuming returned the dashboard to available and healthy on baseline #2.
+
+The approved lab REST test then induced the client DNS offer and managed NAT faults together. The live monitor observed both. Emergency Stop and Pause each held both incidents at zero attempts. After both controls cleared, the automatic monitor restored the DNS offer as incident #11 at 04:43:20 UTC (45 ms) and the NAT rule as #12 at 04:43:30 UTC (60 ms). Both resolved with one attempt and a verified readback on separate polls. The final snapshot exactly matched baseline #2. Mode returned to Monitor only, with Pause and Emergency Stop cleared.
+
+Independent Ubuntu console checks at 04:44:01 UTC showed address `10.77.20.200/24`, default gateway `10.77.20.1`, two gateway and two external-IP ping replies, and IPv4 DNS results for `example.com`. This check measured connectivity after both repairs. It was recorded separately from incident-specific client reports. Loss of readback during a live router write was simulated in the test suite.
+
+**Exact next action:** rehearse the remaining WinBox Terminal step with the student acting as operator. Then check a fresh installation in a separate isolated lab.

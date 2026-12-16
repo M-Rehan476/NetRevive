@@ -22,6 +22,10 @@ class RecoveryBlocked(Exception):
     """A safety or control check stopped the repair before a router write."""
 
 
+class IncidentDeferred(RecoveryBlocked):
+    """This fault cannot be repaired this poll, but another one may be eligible."""
+
+
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -40,17 +44,17 @@ def _reserve(db: sqlite3.Connection, fault: dict, source: str) -> int:
             (fault["type"], fault["resource_id"]),
         ).fetchone()
         if row is None:
-            raise RecoveryBlocked("Observed incident is no longer open")
+            raise IncidentDeferred("Observed incident is no longer open")
         if row["attempt_count"] >= MAX_ATTEMPTS:
-            raise RecoveryBlocked("Attempt limit reached for this incident")
+            raise IncidentDeferred("Attempt limit reached for this incident")
         last_start = row["recovery_started_at"]
         last_finish = row["recovery_finished_at"]
         if last_start:
             age = (datetime.now(timezone.utc) - datetime.fromisoformat(last_start)).total_seconds()
             if not last_finish and age < 120:
-                raise RecoveryBlocked("Another repair attempt may still be running")
+                raise IncidentDeferred("Another repair attempt may still be running")
             if last_finish and age < COOLDOWN_SECONDS:
-                raise RecoveryBlocked("Repair cooldown is active")
+                raise IncidentDeferred("Repair cooldown is active")
         db.execute(
             """UPDATE incidents SET recovery_started_at=?, recovery_finished_at=NULL,
                attempt_count=attempt_count+1, action=?, error_message=NULL
@@ -81,7 +85,7 @@ def recover_one(db: sqlite3.Connection, reader, writer, fault_type: str, *, sour
         raise RecoveryBlocked("Router identity or unrelated configuration changed")
     fault = next((item for item in detected["faults"] if item["type"] == fault_type), None)
     if fault is None:
-        raise RecoveryBlocked("Requested fault is not present on the live router")
+        raise IncidentDeferred("Requested fault is not present on the live router")
     record_detection(db, detected)
     incident_id = _reserve(db, fault, source)
 
@@ -122,3 +126,17 @@ def recover_one(db: sqlite3.Connection, reader, writer, fault_type: str, *, sour
         )
     return {"incident_id": incident_id, "config_verified": config_verified,
             "client_verified": None, "duration_ms": duration_ms, "error": write_error}
+
+
+def recover_next(db: sqlite3.Connection, reader, writer, faults: list[dict]) -> dict | None:
+    """Attempt one automatic write per poll while skipping ineligible incidents."""
+    first_deferred = None
+    for fault in faults:
+        try:
+            return recover_one(db, reader, writer, fault["type"], source="automatic")
+        except IncidentDeferred as exc:
+            if first_deferred is None:
+                first_deferred = exc
+    if first_deferred is not None:
+        raise first_deferred
+    return None

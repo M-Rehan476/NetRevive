@@ -8,8 +8,9 @@ from requests import ReadTimeout
 from netrevive import auto_demo
 from netrevive.controls import get_controls, set_control
 from netrevive.database import approve_baseline, connect, initialize, save_snapshot
-from netrevive.recovery import RecoveryBlocked, recover_one
-from netrevive.routeros import RouterOSWriter, Settings
+from netrevive.detection import detect_faults
+from netrevive.recovery import RecoveryBlocked, recover_next, recover_one
+from netrevive.routeros import RouterError, RouterOSWriter, Settings
 from netrevive.snapshot import build_snapshot
 from test_detection import healthy_raw
 
@@ -132,6 +133,30 @@ def test_failed_readback_remains_open_and_cooldown_blocks_retry(tmp_path):
         assert db.execute("SELECT attempt_count FROM incidents").fetchone()[0] == 1
 
 
+def test_lost_connection_after_write_does_not_mark_incident_verified(tmp_path):
+    with approved_db(tmp_path) as db:
+        set_control(db, "automation_mode", "automatic")
+        raw = healthy_raw()
+        raw["nat"][0]["disabled"] = "true"
+
+        class ReaderWithLostReadback(FakeReader):
+            def snapshot(self):
+                if self.raw["nat"][0]["disabled"] == "false":
+                    raise RouterError("Connection lost during readback")
+                return super().snapshot()
+
+        reader = ReaderWithLostReadback(raw)
+        writer = FakeWriter(reader, "nat")
+        result = recover_one(db, reader, writer, "nat_disabled", source="automatic")
+
+        assert raw["nat"][0]["disabled"] == "false"
+        assert result["config_verified"] is False
+        assert result["error"] == "Readback unavailable: RouterError"
+        row = db.execute("SELECT status, config_verified, attempt_count FROM incidents").fetchone()
+        assert tuple(row) == ("observed", 0, 1)
+        assert db.execute("SELECT result FROM verifications").fetchone()[0] == "fail"
+
+
 def test_automatic_repair_stops_after_three_failed_readbacks(tmp_path):
     with approved_db(tmp_path) as db:
         set_control(db, "automation_mode", "automatic")
@@ -158,6 +183,41 @@ def test_automatic_repair_stops_after_three_failed_readbacks(tmp_path):
             recover_one(db, reader, writer, "nat_disabled", source="automatic")
         assert writer.calls == 3
         assert db.execute("SELECT status FROM incidents").fetchone()[0] == "observed"
+
+
+@pytest.mark.parametrize("attempt_limit_reached", [False, True])
+def test_automatic_poll_repairs_second_fault_when_first_is_deferred(tmp_path, attempt_limit_reached):
+    with approved_db(tmp_path) as db:
+        set_control(db, "automation_mode", "automatic")
+        raw = healthy_raw()
+        raw["dhcp_servers"][0]["disabled"] = "true"
+        raw["nat"][0]["disabled"] = "true"
+        reader = FakeReader(raw)
+        faults = detect_faults(build_snapshot(raw), build_snapshot(healthy_raw()))["faults"]
+
+        class NatOnlyWriter(FakeWriter):
+            def restore(self, fault):
+                if fault["type"] == "dhcp_disabled":
+                    self.calls.append(fault)
+                else:
+                    super().restore(fault)
+
+        writer = NatOnlyWriter(reader, "nat")
+        failed = recover_next(db, reader, writer, faults)
+        assert failed["config_verified"] is False
+        assert [call["type"] for call in writer.calls] == ["dhcp_disabled"]
+        if attempt_limit_reached:
+            with db:
+                db.execute("UPDATE incidents SET attempt_count=3 WHERE id=?", (failed["incident_id"],))
+
+        next_result = recover_next(db, reader, writer, faults)
+        assert next_result["config_verified"] is True
+        assert [call["type"] for call in writer.calls] == ["dhcp_disabled", "nat_disabled"]
+        rows = db.execute("SELECT fault_type, status, config_verified FROM incidents ORDER BY id")
+        assert [tuple(row) for row in rows] == [
+            ("dhcp_disabled", "observed", 0),
+            ("nat_disabled", "resolved", 1),
+        ]
 
 
 def test_writer_uses_only_allowlisted_patch_path_and_body():

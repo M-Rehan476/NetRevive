@@ -1,17 +1,18 @@
 """Monitoring service tests use mocked RouterOS responses."""
 
 import copy
+import socket
 from datetime import datetime, timezone
 
 from netrevive import service
 from netrevive.client_diagnostics import save as save_client_check
 from netrevive.database import approve_baseline, connect, initialize, save_snapshot
-from netrevive.routeros import RouterError
+from netrevive.routeros import RouterOSClient, Settings
 from netrevive.snapshot import build_snapshot
 from test_detection import healthy_raw
 
 
-def test_live_poll_records_fault_and_outage_does_not_clear_it(tmp_path, monkeypatch):
+def test_connection_failure_keeps_an_open_incident(tmp_path, monkeypatch):
     db_path = tmp_path / "service.sqlite3"
     with connect(db_path) as db:
         initialize(db)
@@ -23,14 +24,10 @@ def test_live_poll_records_fault_and_outage_does_not_clear_it(tmp_path, monkeypa
     raw["dhcp_servers"][0]["disabled"] = "true"
 
     class Router:
-        fail = False
-
         def __init__(self, settings):
             pass
 
         def snapshot(self):
-            if self.fail:
-                raise RouterError("test outage")
             return copy.deepcopy(raw)
 
     monkeypatch.setattr(service, "RouterOSClient", Router)
@@ -44,8 +41,15 @@ def test_live_poll_records_fault_and_outage_does_not_clear_it(tmp_path, monkeypa
                                "address": "10.77.20.200", "gateway": "10.77.20.1",
                                "gateway_ping": True, "internet_ping": True, "dns_ok": True})
     assert first["incident_changes"]["opened"]
-    Router.fail = True
-    outage = service.poll_once()
+    # Reserve a loopback port without listening to cause a real transport failure.
+    with socket.socket() as offline:
+        offline.bind(("127.0.0.1", 0))
+        port = offline.getsockname()[1]
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+        monkeypatch.setattr(service, "RouterOSClient", RouterOSClient)
+        monkeypatch.setattr(service, "load_settings",
+                            lambda: Settings(f"http://127.0.0.1:{port}/rest", "test", "test", 1))
+        outage = service.poll_once()
     assert outage["reachability"] == "unavailable"
     assert outage["configuration"] == "unknown"
     assert outage["client_connectivity"] == "healthy"

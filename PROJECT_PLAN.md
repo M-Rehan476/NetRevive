@@ -63,7 +63,7 @@ The live dashboard control endpoint previously set manual mode, pause and emerge
 ## Phase 7 — verification and incidents
 
 - [x] Read back corrected properties, run separate client diagnostics, record duration/results/errors. Live incidents #5 and #9 have separate post-repair Ubuntu verification.
-- [ ] Handle stale leases, DNS caches, existing NAT sessions, simultaneous faults, router outage.
+- [x] Keep configuration evidence separate from actual Ubuntu traffic when leases, DNS caches or NAT sessions persist. Validate simultaneous faults and router outage. The live paired-fault and outage checks are in PROJECT_STATUS.md.
 
 **Gate/tests:** real success and failure incident records accurately represent outcomes.
 
@@ -83,7 +83,8 @@ Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, re
 ## Phase 9 — validation
 
 - [x] Run Pytest and documented live fault demonstrations for all four faults in manual and automatic modes. Incidents #6–#9 are genuine one-at-a-time automatic repairs; #9 also has fresh post-repair Ubuntu verification.
-- [ ] Test disconnections, multiple faults, retries, control modes and security boundaries.
+- [x] Test disconnections, multiple faults, retries, control modes and security boundaries. Outage, paired recovery and control blocking passed on the lab. Retry limits and missing readback have constructed-response coverage.
+- [ ] Complete the WinBox operator rehearsal and interactive dashboard walkthrough.
 
 **Gate/tests:** repeatable results and known limitations recorded.
 
@@ -124,6 +125,8 @@ With explicit student approval, all four fixed faults passed separate real CHR *
 - [x] Restart the existing lab after a Windows shutdown. Verified both VMs, localhost dashboard HTTP 200, healthy baseline #2 and fresh Ubuntu gateway, internet and DNS results.
 - [x] Verify ambiguous write rollback and the attempt cap with constructed RouterOS responses. The demo harness restores the baseline after a timeout following an applied change. A fourth repair attempt is blocked after three failed readbacks on the same incident.
 - [ ] Rehearse the WinBox operator path and record its new incident and independent Ubuntu results.
-- [ ] Validate live outage, simultaneous faults and control-blocking boundaries before calling Phase 9 complete.
+- [x] Validate live outage, simultaneous faults and control blocking. Incidents #11 and #12 show separate automatic repairs with zero attempts while each safety control was active.
 
 The repeat NAT demonstration on 2026-12-16 exercised the dashboard's automatic-mode confirmation and the live background monitor. Fault injection used the existing lab REST path because Windows automation could not control WinBox. The dashboard rejected a subsequent automatic-mode request without the exact confirmation (HTTP 400) and stayed in Monitor only.
+
+The follow-up live tests covered a paused router VM and simultaneous DNS/NAT faults. The dashboard distinguished the outage from a fault. Emergency Stop and Pause held both live faults at zero attempts. Once recovery resumed, the monitor repaired them on separate polls and returned to the approved baseline. Independent Ubuntu checks passed after both repairs. The unit and local integration suite passed 46 tests.

@@ -13,7 +13,7 @@ from netrevive.client_diagnostics import latest as latest_client_check
 from netrevive.client_diagnostics import save as save_client_check, verify_incident
 from netrevive.database import connect, get_baseline, initialize
 from netrevive.detection import FAULTS
-from netrevive.recovery import RecoveryBlocked, recover_one
+from netrevive.recovery import RecoveryBlocked, recover_next, recover_one
 from netrevive.routeros import RouterError, RouterOSClient, RouterOSWriter
 from netrevive.routeros import load_recovery_settings, load_settings
 from netrevive.service import poll_once
@@ -59,9 +59,8 @@ def create_app(*, start_monitor: bool = False) -> Flask:
                         and current.get("faults")):
                     settings = load_recovery_settings()
                     with connect() as db:
-                        recover_one(db, RouterOSClient(load_settings()),
-                                    RouterOSWriter(settings), current["faults"][0]["type"],
-                                    source="automatic")
+                        recover_next(db, RouterOSClient(load_settings()),
+                                     RouterOSWriter(settings), current["faults"])
             except (RouterError, RecoveryBlocked, ValueError) as exc:
                 with lock:
                     latest = {**latest, "automation_message": str(exc)}

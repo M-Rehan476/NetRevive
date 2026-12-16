@@ -98,3 +98,11 @@ The student asked the assistant to introduce the selected NAT fault. A supervise
 The existing Ubuntu console probe returned a healthy fresh report at 04:36:29 UTC. The dashboard linked it to #10 and read back both configuration and client verification. The live router is healthy with zero active faults. README, setup and architecture now describe startup and the fresh-install guardrails. The prior 43-test suite remains the recorded code validation.
 
 **Exact next action:** rehearse the one-rule WinBox operator path with the student controlling WinBox, or use native control when available. The REST path with full client verification is documented as the repeatable fallback. The broader live failure cases and separate installation remain open.
+
+## Live safety and paired faults - 2026-12-16
+
+The updated dashboard skips incidents that are cooling down, exhausted, or already resolved and still attempts at most one router write per poll. Router-wide failures and recovery controls keep blocking all writes. Restarted the localhost dashboard with the updated code. `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 46 tests, including a lost-readback case with constructed responses and a real loopback TCP connection failure.
+
+With explicit student approval, paused and resumed NetRevive-Router. The dashboard showed router unavailable and configuration unknown with no inferred fault or new incident, then returned to healthy on baseline #2. Next, the lab REST test changed only the approved client DNS offer and managed NAT properties. Both faults appeared at once. Emergency Stop and then Pause kept both at zero attempts. After clearing the controls, the automatic monitor repaired #11 DNS and #12 NAT on different polls. Both are resolved with one attempt and verified configuration readback. Ubuntu gateway, external IP and DNS checks passed together after recovery. The dashboard is healthy with Monitor only enabled and both pause and stop cleared.
+
+The browser access host was unavailable for the interactive walkthrough. Use the documented REST-injected demonstration as the verified fallback. **Exact next action:** have the student perform the one-rule WinBox Terminal rehearsal, then validate fresh setup in a separate isolated installation.
