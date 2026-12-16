@@ -89,7 +89,8 @@ Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, re
 
 ## Phase 10 — final academic package
 
-- [ ] Align README/setup/architecture with actual implementation; produce demo, diagrams and viva explanations.
+- [x] Align the README, setup and architecture with the current application. The repo includes a live demo sequence, topology and data-flow diagram, and viva questions.
+- [ ] Reproduce the installation on a second computer or a separate isolated lab to verify the setup instructions.
 
 **Gate:** reproducible from another computer and explainable by group members.
 
@@ -124,3 +125,5 @@ With explicit student approval, all four fixed faults passed separate real CHR *
 - [x] Verify ambiguous write rollback and the attempt cap with constructed RouterOS responses. The demo harness restores the baseline after a timeout following an applied change. A fourth repair attempt is blocked after three failed readbacks on the same incident.
 - [ ] Rehearse the WinBox operator path and record its new incident and independent Ubuntu results.
 - [ ] Validate live outage, simultaneous faults and control-blocking boundaries before calling Phase 9 complete.
+
+The repeat NAT demonstration on 2026-12-16 exercised the dashboard's automatic-mode confirmation and the live background monitor. Fault injection used the existing lab REST path because Windows automation could not control WinBox. The dashboard rejected a subsequent automatic-mode request without the exact confirmation (HTTP 400) and stayed in Monitor only.

@@ -9,12 +9,14 @@ flowchart LR
     Read --> CHR[CHR 7.24.8<br/>ether1 WAN / ether2 LAN / ether3 management]
     Service --> Rules[Four fixed configuration rules]
     Rules --> DB[(Local SQLite<br/>approved baseline / incidents / controls)]
+    Rules -->|Approved fault in Automatic mode| Recovery
     UI --> Controls[CSRF-protected controls]
     Controls --> Recovery[Guarded recovery function]
     Recovery --> Read
     Recovery --> Write[Separate source-restricted<br/>recovery REST account]
     Write --> CHR
     CHR --> Ubuntu[Ubuntu Server client<br/>internal LAN only]
+    Ubuntu -->|Operator imports client test| UI
 ```
 
 ## Data and control flow
@@ -32,3 +34,5 @@ flowchart LR
 ## Current evidence and limits
 
 CHR 7.24.8, Ubuntu Server 24.04.5, DHCP lease, gateway/internet ping, DNS resolution, and independent Windows management ping were verified. Approved snapshot #2 passed 12/12 configuration checks. The four-section Flask page returned HTTP 200 and rendered live status in headless Chrome. All four named faults were separately induced on the real CHR in manual and automatic modes, detected, repaired and verified by a fresh router read. Incidents #6–#9 are resolved automatic repairs with one attempt and `config_verified=1`; #9 also has a fresh post-repair Ubuntu probe and `client_verified=1`. Earlier manual incident #5 also has both verification fields. Other incidents remain client-unmeasured. Final live router configuration is healthy and the running mode is monitor only. The live automatic tests used isolated REST injection; the WinBox operator path and broader failure/control boundaries remain to be rehearsed. Existing client leases, DNS caches, and NAT sessions can hide an end-to-end symptom after a configuration change; the dashboard does not infer client health from them.
+
+A repeat automatic NAT demonstration on 2026-12-16 also verified both layers. Incident #10 records one automatic attempt, a verified router readback and a fresh Ubuntu report taken after repair.

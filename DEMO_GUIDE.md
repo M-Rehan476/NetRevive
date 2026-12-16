@@ -39,6 +39,8 @@ If the new incident does not show a verified recovery within 30 seconds, turn of
 
 The local test harness is a repeatable backup. Run `& '.\.venv\Scripts\python.exe' -m netrevive.auto_demo nat_disabled --confirm TEST-ISOLATED-CHR-AUTO` (or use one of the other three fault names). It requires the dashboard monitor to be running and starts only when the router exactly matches approved baseline #2 and controls are Monitor only, unpaused and unstopped. It restores the mode and checks for rollback even if the fault request times out. Live outage, failed readback and simultaneous faults remain open.
 
+On 2026-12-16 the supervised NAT demonstration produced incident #10 with both router and Ubuntu verification. The operator authorized the assistant to introduce the fault through the isolated REST connection when native WinBox control was unavailable. The actual WinBox Terminal step remains open.
+
 ## Viva points
 
 NetRevive is deterministic: each rule compares one named property against an approved baseline. The read-only account monitors; a different, source-restricted account is needed for repair. The app cannot change WAN or management records. Automatic recovery is off by default and requires explicit mode change; pause and emergency stop block repair. SQLite records observations, attempts, and verification, while the dashboard distinguishes unavailable data from healthy data. See [ARCHITECTURE.md](ARCHITECTURE.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) for actual results and remaining limits.

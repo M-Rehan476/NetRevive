@@ -90,3 +90,11 @@ The student signed into WinBox. The Windows computer-use helper returned a nativ
 Changed the demo harness to verify rollback after an ambiguous write timeout and added a regression test. Another constructed-response test verifies that the same incident cannot trigger a fourth write after three failed readbacks. `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 43/43. [DEMO_GUIDE.md](DEMO_GUIDE.md) has the WinBox sequence and rollback command.
 
 **Exact next action:** when the student is at the signed-in WinBox Terminal and ready to send the NAT command, open a fresh supervised automatic-mode window and verify the new repair incident and Ubuntu connectivity. Finish the broader failure and control tests after the rehearsal.
+
+## Verified NAT fallback - 2026-12-16
+
+The student asked the assistant to introduce the selected NAT fault. A supervised automatic-mode window was active, but native WinBox control was unavailable. The assistant verified the approved record and baseline #2, then used the isolated REST connection to change only that NAT rule's enabled state. The dashboard monitor resolved #10 automatically in one attempt and verified the router. The recorded write plus readback duration is 63 ms. The window returned to Monitor only and verified exact baseline restoration. A local control request without the automatic confirmation was rejected with HTTP 400.
+
+The existing Ubuntu console probe returned a healthy fresh report at 04:36:29 UTC. The dashboard linked it to #10 and read back both configuration and client verification. The live router is healthy with zero active faults. README, setup and architecture now describe startup and the fresh-install guardrails. The prior 43-test suite remains the recorded code validation.
+
+**Exact next action:** rehearse the one-rule WinBox operator path with the student controlling WinBox, or use native control when available. The REST path with full client verification is documented as the repeatable fallback. The broader live failure cases and separate installation remain open.

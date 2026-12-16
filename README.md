@@ -2,7 +2,7 @@
 
 Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
 
-**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The four-section localhost Flask dashboard continuously reads the real CHR. Each of the four named faults was separately induced and verified in both manual and automatic recovery tests. A fresh Ubuntu client report verified automatic client-LAN incident #9 as well as an earlier manual NAT incident #5. The running mode is `monitor_only`.
+**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The four-section localhost Flask dashboard continuously reads the real CHR. Each of the four named faults was separately induced and verified in both manual and automatic recovery tests. Incidents #5, #9 and #10 have fresh post-repair Ubuntu evidence. The latest, #10, records automatic repair of the managed NAT rule and verified Ubuntu connectivity. The running mode is `monitor_only`.
 
 ## Verified lab
 
@@ -15,21 +15,21 @@ Automated Network Fault Detection and Self-Healing System for a fifth semester S
 
 The Ubuntu client obtained a CHR DHCP lease, pinged its gateway and `1.1.1.1` through a source-scoped NAT rule, and resolved `example.com`. The Windows host retained independent management access. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for exact checks and limits.
 
-## Run the current probe
+## Run the dashboard
 
 From **Windows PowerShell** in this project directory, after both VirtualBox VMs are running:
 
 ```powershell
-& '.\.venv\Scripts\python.exe' -m netrevive.probe
-& '.\.venv\Scripts\python.exe' -m netrevive.capture
-& '.\.venv\Scripts\python.exe' -m netrevive.monitor
 & '.\.venv\Scripts\python.exe' -m netrevive.dashboard
-& '.\.venv\Scripts\python.exe' -m pytest -q
 ```
 
-Open `http://127.0.0.1:5000/` after starting the dashboard. Its four sections are Overview, Incidents, Configurations and Diagnostics; [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) explains each section and control. The probe reads fixed REST menus and prints a compact summary without credentials. The capture saves only named, nonsecret configuration fields into ignored `netrevive.sqlite3`; capture alone never approves a baseline. The monitor compares against approved snapshot #2 and records deduplicated observation incidents. The dashboard reports router reachability, selected configuration health, and client connectivity separately. A fixed Ubuntu console probe produces a report that can be imported into the local dashboard; the label turns stale after two minutes. A DHCP lease alone is never proof of working connectivity. See [ARCHITECTURE.md](ARCHITECTURE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), and [BASELINE_REVIEW.md](BASELINE_REVIEW.md). `.env` contains local credentials and is ignored by Git; `.env.example` describes the fields. Recreate the Python environment with `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` after following [SETUP_GUIDE.md](SETUP_GUIDE.md).
+Open `http://127.0.0.1:5000/`. Overview reports router reachability, configuration health, and Ubuntu connectivity separately. Incidents shows detection, repairs and verification. Configurations shows the approved baseline and snapshots. Diagnostics shows router metrics and accepts Ubuntu console reports, which become stale after two minutes. See [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md).
 
-## Planned application
+Run the tests from a separate PowerShell window with `& '.\.venv\Scripts\python.exe' -m pytest -q`. The tests use constructed router responses and temporary SQLite databases. The live tests and operator rehearsal steps are documented in [DEMO_GUIDE.md](DEMO_GUIDE.md).
+
+To recreate the Python environment, run `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. The local credentials belong in the ignored `.env` described by `.env.example`. A newly created router needs its interface identities, approved restore targets and baseline verified before recovery can be used. See [SETUP_GUIDE.md](SETUP_GUIDE.md).
+
+## How it works
 
 NetRevive compares four managed properties with the approved baseline: DHCP server enabled state, client DNS offer, designated NAT rule enabled state, and client LAN interface enabled state. Recovery restricts writes to these four properties, rechecks before PATCH, verifies readback, and records attempts in SQLite. A separate source-restricted RouterOS write identity was specifically approved and installed for the project; all four manual and automatic repairs passed separate live tests. The Flask dashboard presents real router and incident data on localhost. No cloud database or simulated operational data is used.
 

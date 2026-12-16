@@ -98,3 +98,11 @@ The automatic demo harness now checks for rollback after a write timeout, becaus
 The student signed in to WinBox. The Windows computer-use helper could not connect. The supervised three-minute rehearsal window expired without a new NAT incident, then restored Monitor only and verified healthy baseline #2 and nine existing incidents. A control POST without a valid token returned HTTP 403.
 
 **Exact next action:** open a fresh rehearsal window once the student is ready at the WinBox Terminal. Verify the new NAT incident and run fresh Ubuntu checks after the repair.
+
+## Repeat NAT demonstration with client verification - 2026-12-16
+
+The student asked the assistant to introduce the fault. With native WinBox control unavailable, the assistant used the existing host-only RouterOS REST connection to disable only the approved managed NAT record on the isolated CHR. A supervised window enabled Automatic recovery through the dashboard control endpoint with the exact confirmation phrase. At 04:34:37 UTC the live monitor detected and repaired the change. Incident **#10** resolved after one automatic attempt with a verified configuration readback. The write and readback took 63 ms.
+
+The fixed Ubuntu console script (`& '.\scripts\run-client-probe.ps1'`) produced an independent report at 04:36:29 UTC. It showed address `10.77.20.200`, gateway `10.77.20.1` and passing gateway ping, internet ping and DNS. The dashboard accepted the fresh report and linked it to #10. API readback confirmed `config_verified=1` and `client_verified=1`. The router ended healthy on baseline #2 with zero active faults and Monitor only enabled. A later automatic-mode request without the exact confirmation returned HTTP 400 and the mode remained Monitor only.
+
+Updated README startup, the architecture diagram and separate-installation prerequisites. The WinBox click path, live failure cases and a second installation remain open. **Exact next action:** exercise the single managed NAT fault directly from WinBox during an authorized operator rehearsal. Use #10 as the verified REST fallback evidence.

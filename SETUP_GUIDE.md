@@ -189,6 +189,18 @@ In VirtualBox, start `NetRevive-Router` and start or resume `NetRevive-Client`. 
 
 Open `http://127.0.0.1:5000/` and wait for a complete router poll. On this laptop, confirm the router shows **available**, configuration shows **healthy**, the approved baseline is **#2**, and the mode is **Monitor only**. On a fresh setup, use the baseline number from that installation's reviewed capture. A saved Ubuntu client report may show **stale** after restart. Run the independent checks in [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) for a current result.
 
+## 10. Prepare a separate lab installation
+
+The Git checkout contains the application, tests and guides. The VM images, Python environment, credentials and SQLite state are local to each installation.
+
+1. Provision the isolated topology in sections 2–5. Confirm the WAN, internal LAN and host-only interface roles by matching the VM NIC MAC addresses to RouterOS. Keep recovery in Monitor only during setup.
+2. Create the two source-restricted RouterOS accounts described in sections 6 and 8. Set their local credentials in `.env`. Install the pinned Python requirements and run the read-only `netrevive.probe`.
+3. Review the interface MAC constants in `netrevive/snapshot.py` and the exact record IDs and property allowlist in `netrevive/routeros.py`. Compare them with the new lab's read-only RouterOS records. A newly created router can allocate different IDs and MAC addresses. Any differences require reviewed lab-specific configuration before recovery.
+4. Run `netrevive.capture` against the new router. Review the sanitized records and all 12 configuration checks, then establish independent Ubuntu gateway, internet and DNS results. After the student explicitly approves that snapshot, use `netrevive.database.approve_baseline` with its actual ID and the approval note. The function accepts only the most recent healthy capture. See [BASELINE_REVIEW.md](BASELINE_REVIEW.md) for the approval record from this lab.
+5. Start the dashboard and confirm healthy monitoring. The existing live demo helpers require this project's management address and approved baseline #2, so recheck their preconditions before using them on a separate installation.
+
+The current laptop has passed the live restart check. A separate installation remains a reproducibility test.
+
 Future **VS Code PowerShell terminal** commands after Phase 2/3, from `D:\SNA LAB PROJECT`:
 
 ```powershell
