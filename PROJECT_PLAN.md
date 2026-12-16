@@ -91,7 +91,8 @@ Flask dashboard is running on `127.0.0.1:5000`. Live router status, topology, re
 ## Phase 10 — final academic package
 
 - [x] Align the README, setup and architecture with the current application. The repo includes a live demo sequence, topology and data-flow diagram, and viva questions.
-- [ ] Reproduce the installation on a second computer or a separate isolated lab to verify the setup instructions.
+- [x] Reproduce the application installation from a tracked-source export with a new Python environment and empty database. Verify localhost startup, the live read-only CHR probe and the baseline approval gate.
+- [ ] Provision and verify separate CHR and Ubuntu VMs to confirm the topology and identity setup can be repeated from scratch.
 
 **Gate:** reproducible from another computer and explainable by group members.
 

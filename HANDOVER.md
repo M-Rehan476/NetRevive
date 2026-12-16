@@ -106,3 +106,11 @@ The updated dashboard skips incidents that are cooling down, exhausted, or alrea
 With explicit student approval, paused and resumed NetRevive-Router. The dashboard showed router unavailable and configuration unknown with no inferred fault or new incident, then returned to healthy on baseline #2. Next, the lab REST test changed only the approved client DNS offer and managed NAT properties. Both faults appeared at once. Emergency Stop and then Pause kept both at zero attempts. After clearing the controls, the automatic monitor repaired #11 DNS and #12 NAT on different polls. Both are resolved with one attempt and verified configuration readback. Ubuntu gateway, external IP and DNS checks passed together after recovery. The dashboard is healthy with Monitor only enabled and both pause and stop cleared.
 
 The browser access host was unavailable for the interactive walkthrough. Use the documented REST-injected demonstration as the verified fallback. **Exact next action:** have the student perform the one-rule WinBox Terminal rehearsal, then validate fresh setup in a separate isolated installation.
+
+## Clean application install - 2026-12-16
+
+Exported commit `ff1228d` into a test folder under ignored `lab-assets`. It contained no `.env`, SQLite state or virtual environment. Created a new Python 3.12 environment and installed `requirements.txt`. `pip check` found no broken dependencies, and all 46 tests passed.
+
+A temporary loopback HTTP server served the four dashboard sections and three local assets with HTTP 200. The blank database stayed in Monitor only without a baseline or incidents. The existing CHR read-only probe succeeded. Its candidate #1 passed all 12 configuration checks and stayed unapproved. A read-only connection to the main database let the test reuse approved snapshot #2 against the same CHR. The separate dashboard then returned healthy live configuration and zero incidents. No credentials were stored in the export. The temporary HTTP server was closed.
+
+The existing lab remains the viva target. Independent provisioning of fresh VirtualBox guests was outside this test. The Windows automation native pipe still failed to connect. **Exact next action:** rehearse the approved managed NAT fault in WinBox with the student at the terminal, using the demo guide and a bounded recovery window.

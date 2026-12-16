@@ -199,7 +199,20 @@ The Git checkout contains the application, tests and guides. The VM images, Pyth
 4. Run `netrevive.capture` against the new router. Review the sanitized records and all 12 configuration checks, then establish independent Ubuntu gateway, internet and DNS results. After the student explicitly approves that snapshot, use `netrevive.database.approve_baseline` with its actual ID and the approval note. The function accepts only the most recent healthy capture. See [BASELINE_REVIEW.md](BASELINE_REVIEW.md) for the approval record from this lab.
 5. Start the dashboard and confirm healthy monitoring. The existing live demo helpers require this project's management address and approved baseline #2, so recheck their preconditions before using them on a separate installation.
 
-The current laptop has passed the live restart check. A separate installation remains a reproducibility test.
+### Approve a reviewed capture
+
+For a new lab, capture the router configuration and review the printed snapshot ID and all 12 checks. Confirm Ubuntu traffic independently before asking the student to approve that exact capture. After approval, run these commands in the project directory. Use the ID from your own capture.
+
+```powershell
+$reviewedId = Read-Host 'Approved snapshot ID'
+$approvalNote = Read-Host 'Record the explicit approval for this snapshot'
+& '.\.venv\Scripts\python.exe' -c 'import sys; from netrevive.database import connect, approve_baseline; db = connect(); approve_baseline(db, int(sys.argv[1]), approval_note=sys.argv[2]); db.close()' $reviewedId $approvalNote
+& '.\.venv\Scripts\python.exe' -m netrevive.monitor
+```
+
+### Reproducibility result
+
+On 2026-12-16 a tracked-source export installed its dependencies in a new Python 3.12 environment. `pip check` and all 46 tests passed. The fresh dashboard served all four sections and its assets over loopback. A new SQLite database started in Monitor only and left the healthy first capture unapproved. To verify the approved path against the same CHR, the check reused the already approved baseline #2 in the new database and obtained healthy live status. The test used the existing read-only account in memory. Provisioning new router and Ubuntu VMs remains a separate test.
 
 Future **VS Code PowerShell terminal** commands after Phase 2/3, from `D:\SNA LAB PROJECT`:
 

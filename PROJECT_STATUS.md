@@ -1,6 +1,6 @@
 # Project status — 2026-12-16
 
-**Current phase:** Four-fault manual and automatic recovery, a live router outage, paired DNS/NAT recovery and the recovery controls are verified. The isolated VirtualBox lab runs CHR 7.24.8 and Ubuntu Server 24.04.5 with a four-section localhost dashboard. Estimated completion is about 90%. The WinBox operator rehearsal and independent reproduction on a separate installation remain open. Optional Phase 11 is excluded.
+**Current phase:** Four-fault manual and automatic recovery, a live router outage, paired DNS/NAT recovery and the recovery controls are verified. A clean application install also passed against the existing isolated CHR. Estimated completion is about 95% for the lab on this laptop. The WinBox operator rehearsal remains open. Provisioning a separate pair of VMs is an additional reproducibility check. Optional Phase 11 is excluded.
 
 ## Verified lab
 
@@ -118,3 +118,11 @@ The approved lab REST test then induced the client DNS offer and managed NAT fau
 Independent Ubuntu console checks at 04:44:01 UTC showed address `10.77.20.200/24`, default gateway `10.77.20.1`, two gateway and two external-IP ping replies, and IPv4 DNS results for `example.com`. This check measured connectivity after both repairs. It was recorded separately from incident-specific client reports. Loss of readback during a live router write was simulated in the test suite.
 
 **Exact next action:** rehearse the remaining WinBox Terminal step with the student acting as operator. Then check a fresh installation in a separate isolated lab.
+
+## Clean application installation - 2026-12-16
+
+Exported tracked files from commit `ff1228d` and created a new Python 3.12 virtual environment in an ignored test folder. The source export had no `.env`, SQLite database or virtual environment. Installation from `requirements.txt` succeeded. `python -m pip check` found no broken requirements and `python -m pytest -q` passed 46 tests in the clean environment.
+
+Started a separate instance on a loopback test port. The dashboard and its JavaScript, stylesheet and logo returned HTTP 200. A blank database started in Monitor only with no incidents or approved baseline. The read-only probe against the existing CHR 7.24.8 succeeded. Snapshot #1 passed all 12 configuration checks and remained unapproved. Reused the previously approved snapshot #2 in the test database through a read-only connection to the main database. The fresh app then reported the existing router available and configuration healthy. The check used the read-only account in memory and closed its local server after testing.
+
+The Windows computer-use native pipe was unavailable when checked for WinBox automation. **Exact next action:** perform the WinBox Terminal rehearsal with a hands-on operator. Separate CHR and Ubuntu provisioning remains untested.
