@@ -28,7 +28,16 @@ The repeatable local command is `& '.\.venv\Scripts\python.exe' -m netrevive.liv
 
 With separate student approval, `netrevive.auto_demo` tested the same four settings **one at a time** on the isolated CHR. It checked live baseline #2 before each change, temporarily enabled automatic mode, injected one approved fault, waited for the running dashboard monitor to detect and repair it, checked a new incident's `automatic:` action and router readback, restored `monitor_only`, and verified the full baseline. It never called the manual repair endpoint. Incidents #6 NAT, #7 DHCP, #8 DNS offer and #9 client LAN each resolved with one automatic attempt and configuration verification. Management ping passed before and after the LAN test. A fresh Ubuntu console probe after all four repairs reported `10.77.20.200`, gateway `10.77.20.1`, gateway/internet ping and DNS all passing; its imported result verified incident #9 specifically. Incidents #6–#8 remain client-unmeasured.
 
-For the viva, use **WinBox** to introduce a single fault from the table above, and use Overview to enable Automatic recovery with its exact confirmation phrase. Watch the new row in Incidents show `Restored and checked`; then run new Ubuntu checks and return to Monitor only. Keep one fault active at a time. The local test harness is a repeatable backup: `& '.\.venv\Scripts\python.exe' -m netrevive.auto_demo nat_disabled --confirm TEST-ISOLATED-CHR-AUTO` (or one of the other three fault names). It requires the dashboard monitor to be running and starts only when the router exactly matches approved baseline #2 and controls are Monitor only, unpaused and unstopped. It restores the mode and has a fallback router rollback. The broader outage, failed-readback and simultaneous-fault boundaries remain open.
+### Live viva sequence
+
+1. Start the two VMs and open the dashboard. In Overview, show the available router, healthy configuration, and approved baseline #2. Explain that WinBox and NetRevive reach the router over the separate host-only adapter.
+2. Sign in to the lab router in WinBox. In the dashboard, enable Automatic recovery with its exact confirmation phrase. In the WinBox Terminal, introduce the managed NAT fault using the single command in the table above.
+3. Wait for the dashboard monitor and open **Incidents**. Expand the new NAT row and point out the automatic action and verified configuration readback. The repair duration measures the write and readback. The monitor's polling interval determines how long detection may take.
+4. Verify Ubuntu independently using the gateway, internet and DNS commands in the operating guide. If you import a fresh report, link it to the new incident. Return the dashboard to Monitor only and confirm the configuration is healthy.
+
+If the new incident does not show a verified recovery within 30 seconds, turn off Automatic recovery and use the NAT rollback command from the table. Refresh the dashboard to confirm configuration health.
+
+The local test harness is a repeatable backup. Run `& '.\.venv\Scripts\python.exe' -m netrevive.auto_demo nat_disabled --confirm TEST-ISOLATED-CHR-AUTO` (or use one of the other three fault names). It requires the dashboard monitor to be running and starts only when the router exactly matches approved baseline #2 and controls are Monitor only, unpaused and unstopped. It restores the mode and checks for rollback even if the fault request times out. Live outage, failed readback and simultaneous faults remain open.
 
 ## Viva points
 

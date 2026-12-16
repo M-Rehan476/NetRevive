@@ -80,3 +80,13 @@ Live results: #6 NAT 66 ms, #7 DHCP 44 ms, #8 DNS offer 41 ms, #9 client LAN 176
 The test injected faults over isolated REST; the actual WinBox click path remains to rehearse. Interactive browser automation was unavailable for a full UI walkthrough. Simultaneous faults, outage during repair and failed readback remain open. `SIMPLIFICATION_REVIEW.md` and earlier handover sections are historical pre-test records; use this section for the latest state.
 
 **Exact next action:** rehearse one approved fault from WinBox through automatic detection/recovery, fresh Ubuntu verification and incident display; then validate failure/control boundaries and final academic packaging. Leave `monitor_only` between rehearsals.
+
+## Lab restart and WinBox rehearsal - 2026-12-16
+
+Both project VMs are running. The Ubuntu VM resumed at its shell. The dashboard is running at `http://127.0.0.1:5000/`. On a future hidden restart, redirect both stdout and stderr. The dashboard returned HTTP 200 and live configuration healthy on baseline #2. Ubuntu independently passed two gateway pings, two internet pings and IPv4 DNS resolution at 04:12:02 UTC. Its old imported dashboard report remains stale.
+
+The student signed into WinBox. The Windows computer-use helper returned a native pipe connection error after retry and reset. A supervised three-minute rehearsal window accepted the dashboard automatic-mode confirmation and waited for a manually introduced managed NAT fault. It expired without a new incident. Final live API reported Monitor only, nine incidents, zero faults, pause false and emergency stop false. A control POST without a request token returned HTTP 403.
+
+Changed the demo harness to verify rollback after an ambiguous write timeout and added a regression test. Another constructed-response test verifies that the same incident cannot trigger a fourth write after three failed readbacks. `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 43/43. [DEMO_GUIDE.md](DEMO_GUIDE.md) has the WinBox sequence and rollback command.
+
+**Exact next action:** when the student is at the signed-in WinBox Terminal and ready to send the NAT command, open a fresh supervised automatic-mode window and verify the new repair incident and Ubuntu connectivity. Finish the broader failure and control tests after the rehearsal.

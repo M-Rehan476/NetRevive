@@ -46,14 +46,12 @@ def run_case(fault_type: str) -> int:
                           "resource_id": target[".id"], "property": property_name,
                           "expected": target[property_name]}
 
-        injected = False
         set_control(db, "automation_mode", "automatic")
         try:
             response = writer.session.patch(
                 f"{MANAGEMENT_URL}/{path}/{target['.id']}",
                 json={property_name: bad_value}, timeout=recovery_settings.timeout,
             )
-            injected = True
             response.raise_for_status()
             print(f"Injected {fault_type} on approved record {target['.id']}; waiting for monitor")
 
@@ -80,16 +78,16 @@ def run_case(fault_type: str) -> int:
         finally:
             set_control(db, "automation_mode", "monitor_only")
             print("Automation mode restored to monitor_only")
-            if injected:
-                current = build_snapshot(reader.snapshot())
-                if current["resources"][resource] != target:
-                    writer.restore(rollback_fault)
-                    print("Fallback rollback sent to approved record")
-                final = build_snapshot(reader.snapshot())
-                if final["resources"] != baseline["resources"] or not final["configuration_healthy"]:
-                    raise RecoveryBlocked("Final baseline check failed; inspect CHR console")
-                poll_once()
-                print("Final router configuration matches approved baseline #2")
+            # A timed-out request may already have applied the change.
+            current = build_snapshot(reader.snapshot())
+            if current["resources"][resource] != target:
+                writer.restore(rollback_fault)
+                print("Fallback rollback sent to approved record")
+            final = build_snapshot(reader.snapshot())
+            if final["resources"] != baseline["resources"] or not final["configuration_healthy"]:
+                raise RecoveryBlocked("Final baseline check failed; inspect CHR console")
+            poll_once()
+            print("Final router configuration matches approved baseline #2")
     return 0
 
 

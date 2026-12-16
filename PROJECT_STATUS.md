@@ -88,3 +88,13 @@ Every case ended with a live snapshot exactly matching approved baseline #2. Win
 These live faults were injected through the lab REST link, not by clicking WinBox. The automatic monitor and recovery path were genuine. A future viva rehearsal should exercise the WinBox operator steps. Simultaneous faults, a router outage during repair, failed readback and live control-blocking tests are still open; do not claim those boundaries have been demonstrated.
 
 **Exact next action:** rehearse the WinBox → automatic detection → recovery → Ubuntu → incident path on one approved fault, then validate remaining failure/control boundaries and finish the academic package. Keep `monitor_only` outside the authorized rehearsal.
+
+## Restart and demo reliability - 2026-12-16
+
+Started NetRevive-Router from power off and resumed NetRevive-Client from its saved state. The restarted dashboard returned HTTP 200. Its live API reported router available, approved baseline #2, healthy configuration, zero faults and nine existing incidents. WinBox TCP port 8291 responded. Ubuntu console checks at 04:12:02 UTC showed `10.77.20.200/24`, the DHCP default route through `10.77.20.1`, two replies from each ping target (`10.77.20.1` and `1.1.1.1`), and IPv4 DNS results for `example.com`. The dashboard's previously imported client report was stale, as expected after restart.
+
+The automatic demo harness now checks for rollback after a write timeout, because RouterOS can apply a change before the response is lost. A regression test with a simulated timeout verified that the approved NAT setting and Monitor only mode were restored. A second constructed-response test verified that three failed readbacks keep the incident open and block a fourth write. `& '.\.venv\Scripts\python.exe' -m pytest -q` passed 43 tests. Setup and demo guides now include the tested restart path and exact viva sequence.
+
+The student signed in to WinBox. The Windows computer-use helper could not connect. The supervised three-minute rehearsal window expired without a new NAT incident, then restored Monitor only and verified healthy baseline #2 and nine existing incidents. A control POST without a valid token returned HTTP 403.
+
+**Exact next action:** open a fresh rehearsal window once the student is ready at the WinBox Terminal. Verify the new NAT incident and run fresh Ubuntu checks after the repair.

@@ -3,8 +3,10 @@
 import copy
 
 import pytest
+from requests import ReadTimeout
 
-from netrevive.controls import set_control
+from netrevive import auto_demo
+from netrevive.controls import get_controls, set_control
 from netrevive.database import approve_baseline, connect, initialize, save_snapshot
 from netrevive.recovery import RecoveryBlocked, recover_one
 from netrevive.routeros import RouterOSWriter, Settings
@@ -130,6 +132,34 @@ def test_failed_readback_remains_open_and_cooldown_blocks_retry(tmp_path):
         assert db.execute("SELECT attempt_count FROM incidents").fetchone()[0] == 1
 
 
+def test_automatic_repair_stops_after_three_failed_readbacks(tmp_path):
+    with approved_db(tmp_path) as db:
+        set_control(db, "automation_mode", "automatic")
+        raw = healthy_raw()
+        raw["nat"][0]["disabled"] = "true"
+        reader = FakeReader(raw)
+
+        class NoopWriter:
+            calls = 0
+
+            def restore(self, fault):
+                self.calls += 1
+
+        writer = NoopWriter()
+        for _ in range(3):
+            result = recover_one(db, reader, writer, "nat_disabled", source="automatic")
+            assert result["config_verified"] is False
+            # Move the previous attempt outside the cooldown without delaying the test.
+            db.execute("UPDATE incidents SET recovery_started_at=? WHERE id=?",
+                       ("2000-01-01T00:00:00+00:00", result["incident_id"]))
+            db.commit()
+
+        with pytest.raises(RecoveryBlocked, match="Attempt limit"):
+            recover_one(db, reader, writer, "nat_disabled", source="automatic")
+        assert writer.calls == 3
+        assert db.execute("SELECT status FROM incidents").fetchone()[0] == "observed"
+
+
 def test_writer_uses_only_allowlisted_patch_path_and_body():
     class Response:
         def raise_for_status(self):
@@ -156,3 +186,40 @@ def test_writer_uses_only_allowlisted_patch_path_and_body():
         writer.restore({"type": "client_lan_disabled", "resource": "lan", "resource_id": "*2",
                         "property": "disabled", "expected": "false"})
     assert len(session.calls) == 1
+
+
+def test_auto_demo_rolls_back_when_router_applies_injection_then_times_out(tmp_path, monkeypatch):
+    path = tmp_path / "auto-demo.sqlite3"
+    raw = healthy_raw()
+    baseline = build_snapshot(raw)
+    with connect(path) as db:
+        initialize(db)
+        save_snapshot(db, baseline)
+        snapshot_id = save_snapshot(db, baseline)
+        approve_baseline(db, snapshot_id, approval_note="mock test approval")
+
+    class TimeoutAfterApply:
+        def patch(self, url, *, json, timeout):
+            raw["nat"][0].update(json)
+            if json["disabled"] == "true":
+                raise ReadTimeout("Router applied the write before the response was lost")
+            return self
+
+        def raise_for_status(self):
+            pass
+
+    settings = Settings(auto_demo.MANAGEMENT_URL, "test", "test", 1)
+    monkeypatch.setattr(auto_demo, "connect", lambda: connect(path))
+    monkeypatch.setattr(auto_demo, "load_settings", lambda: settings)
+    monkeypatch.setattr(auto_demo, "load_recovery_settings", lambda: settings)
+    monkeypatch.setattr(auto_demo, "RouterOSClient", lambda _: FakeReader(raw))
+    monkeypatch.setattr(auto_demo, "RouterOSWriter",
+                        lambda config: RouterOSWriter(config, TimeoutAfterApply()))
+    monkeypatch.setattr(auto_demo, "poll_once", lambda: None)
+
+    with pytest.raises(ReadTimeout):
+        auto_demo.run_case("nat_disabled")
+
+    assert build_snapshot(raw)["resources"] == baseline["resources"]
+    with connect(path) as db:
+        assert get_controls(db)["automation_mode"] == "monitor_only"

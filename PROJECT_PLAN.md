@@ -117,3 +117,10 @@ The student approved the UI-focused simplification. Overview, Incidents, Configu
 ## Live automatic four-fault gate - 2026-12-15
 
 With explicit student approval, all four fixed faults passed separate real CHR **automatic** tests. The running dashboard monitor, not a manual repair call, produced incidents #6–#9 with one attempt and verified router readback each; #9 also has a fresh Ubuntu result linked after repair. The test harness restored `monitor_only` and exact baseline #2 after each case; host-only management stayed reachable around the client LAN test. This closes the one-at-a-time automatic happy-path gate. Phase 9 remains open for live outage, failed readback, simultaneous-fault and control-blocking boundaries. The specific WinBox operator path and full interactive dashboard control walkthrough remain rehearsal tasks.
+
+## Restart and safety coverage - 2026-12-16
+
+- [x] Restart the existing lab after a Windows shutdown. Verified both VMs, localhost dashboard HTTP 200, healthy baseline #2 and fresh Ubuntu gateway, internet and DNS results.
+- [x] Verify ambiguous write rollback and the attempt cap with constructed RouterOS responses. The demo harness restores the baseline after a timeout following an applied change. A fourth repair attempt is blocked after three failed readbacks on the same incident.
+- [ ] Rehearse the WinBox operator path and record its new incident and independent Ubuntu results.
+- [ ] Validate live outage, simultaneous faults and control-blocking boundaries before calling Phase 9 complete.

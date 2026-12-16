@@ -183,6 +183,12 @@ The SQLite default remains `monitor_only`. Manual or automatic repair code permi
 
 The student specifically approved a custom `netrevive-repair` group with `read,write,api,rest-api` only and `netrevive-recovery` user limited to source `192.168.56.1/32`. The random distinct password exists only in ignored `.env` under `ROUTEROS_RECOVERY_USERNAME` and `ROUTEROS_RECOVERY_PASSWORD`; never paste it into source or documentation. RouterOS group write permission is broad, so the application's fixed PATCH allowlist is a separate guardrail. Host-only REST login and restricted group/user readbacks were verified. All four named manual fault/repair paths passed live tests on CHR, with four configuration-verified incidents and final baseline health. Independent post-repair client lease, route, gateway/internet ping, and DNS checks also passed. Automatic mode remains off; the dashboard can display a fresh operator-imported client report without changing past incident verification. See [DEMO_GUIDE.md](DEMO_GUIDE.md) for the reproducible demo and [VIVA_GUIDE.md](VIVA_GUIDE.md) for a plain-English explanation.
 
+## 9. Restart the existing lab after Windows shuts down
+
+In VirtualBox, start `NetRevive-Router` and start or resume `NetRevive-Client`. Then run the dashboard command from section 8 in an open PowerShell window. If starting it as a hidden Windows process, redirect both standard output and standard error to files. Redirecting only standard error caused Flask to exit while printing its startup banner during a verified restart.
+
+Open `http://127.0.0.1:5000/` and wait for a complete router poll. On this laptop, confirm the router shows **available**, configuration shows **healthy**, the approved baseline is **#2**, and the mode is **Monitor only**. On a fresh setup, use the baseline number from that installation's reviewed capture. A saved Ubuntu client report may show **stale** after restart. Run the independent checks in [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md) for a current result.
+
 Future **VS Code PowerShell terminal** commands after Phase 2/3, from `D:\SNA LAB PROJECT`:
 
 ```powershell
