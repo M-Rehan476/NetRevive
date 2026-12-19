@@ -120,3 +120,14 @@ The existing lab remains the viva target. Independent provisioning of fresh Virt
 Incident #13 records automatic restoration of the managed NAT rule and configuration verification. The student's Ubuntu screenshot after the fault shows 3/3 replies from both the gateway and the external IP and successful DNS resolution. This evidence was reviewed separately from the dashboard's client report. The incident does not record which interface introduced the fault. The final dashboard status is Monitor only, baseline #2 healthy, zero faults.
 
 **Exact next action:** show #13 and the Ubuntu terminal results in the viva. A separate installation of the two VMs is the remaining reproduction check.
+
+## Recovery activity on Overview - 2026-12-19
+
+Reload the existing dashboard tab once to load the new static assets. In automatic mode Overview reads local status every two seconds. A fast repair can appear directly as verified. Exact next action: show the Recovery Activity panel and use View incidents to open the history during the viva.
+
+## Incident details during refresh - 2026-12-19
+
+Reload the dashboard tab once to pick up the updated JavaScript. Open View details in Incidents during the demo.
+
+## Private source backup - 2026-12-19
+The private repository is https://github.com/M-Rehan476/NetRevive. To recreate the project on another machine, start with README.md and SETUP_GUIDE.md. The SQLite database, passwords and virtual disks stay local.

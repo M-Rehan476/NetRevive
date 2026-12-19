@@ -207,3 +207,14 @@
 
 - Read the live dashboard API and verified incident #13 was resolved automatically with verified configuration readback. The student confirmed their Ubuntu checks followed the fault. Their screenshot showed 3/3 gateway and external-IP replies, zero packet loss and successful IPv4 DNS resolution. This was console evidence rather than an imported report.
 - Switched the dashboard back to Monitor only via its local control endpoint and verified healthy baseline #2 with zero active faults.
+
+## Recovery activity on Overview - 2026-12-19
+
+Promoted the existing activity panel to the top of Overview using the static JavaScript and CSS. Chrome confirmed incident #14 on the running localhost dashboard. Seven constructed UI cases passed, node --check passed, and python -m pytest -q tests passed all 46 tests. Unscoped pytest collected duplicate tests from the old fresh-install export. Validation used read-only dashboard requests and existing incident evidence.
+
+## Incident details during refresh - 2026-12-19
+
+Fixed the incident table redraw that closed open rows each poll. node --check netrevive/static/app.js and git diff --check passed. A headless Chrome fixture with constructed status responses passed scheduled refresh, insertion, verified-result update, keyboard focus and manual-close checks. The running localhost server served the revised script.
+
+## Private source backup - 2026-12-19
+Prepared the private GitHub backup and updated README.md. Verified the authenticated repository visibility before upload, checked 51 working files and 200 historical blobs against local RouterOS passwords and common secret signatures, and ran python -m pytest -q tests (46 passed).

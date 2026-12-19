@@ -23,6 +23,62 @@ let modeDirty = false;
 let pauseDirty = false;
 let emergencyOn = false;
 let initialHashHandled = false;
+let statusRequest = 0;
+let pollDelay = 5000;
+
+// Promote the existing activity panel so an already-running dashboard can use
+// the new presentation as soon as the browser reloads its static assets.
+const activityPanel = byId('latest-heading').closest('section');
+byId('overview').querySelector('.lead-grid').before(activityPanel);
+activityPanel.querySelector('.eyebrow').textContent = 'RECOVERY ACTIVITY';
+const activityStatus = activityPanel.querySelector('div');
+activityStatus.setAttribute('role', 'status');
+activityStatus.setAttribute('aria-atomic', 'true');
+
+function showActivity(tone, heading, detail) {
+  activityPanel.dataset.tone = tone;
+  if (byId('latest-heading').textContent !== heading) text('latest-heading', heading);
+  if (byId('latest-recovery').textContent !== detail) text('latest-recovery', detail);
+}
+
+function renderActivity(live, controls, incidents) {
+  if (live.reachability !== 'available' || live.configuration === 'blocked') {
+    showActivity('warning', 'Waiting for a reliable router check',
+      live.blockers?.join(' · ') || live.message || 'Check router status below.');
+    return;
+  }
+  const incident = incidents.find(row => row.status === 'observed') ||
+    incidents.reduce((last, row) => !last || row.resolved_at > last.resolved_at ? row : last, null);
+  if (!incident) {
+    showActivity('idle', 'Watching for network faults', 'Recovery activity will appear here automatically.');
+    return;
+  }
+  const automatic = incident.action?.startsWith('automatic:');
+  const name = faultNames[incident.fault_type] || title(incident.fault_type);
+  const prefix = '#' + incident.id + ' · ' + name + ' · ';
+  if (incident.status === 'observed') {
+    if (incident.config_verified === 0) {
+      showActivity('warning', 'Repair could not be verified', prefix + 'See the incident for the router result.');
+    } else if (incident.action) {
+      showActivity('pending', automatic ? 'Automatic repair started' : 'Manual repair started',
+        prefix + 'Waiting for the router verification result.');
+    } else {
+      const held = controls.emergency_stop === 'true' || controls.paused === 'true';
+      const detail = held ? 'Recovery is stopped or paused.' : controls.automation_mode === 'automatic'
+        ? 'Waiting for an automatic repair attempt.' : 'Automatic recovery is off.';
+      showActivity('pending', 'Fault detected', prefix + detail);
+    }
+    return;
+  }
+  const when = new Date(incident.resolved_at).toLocaleString();
+  if (incident.config_verified === 1) {
+    const timing = incident.duration_ms == null ? '' : ' in ' + incident.duration_ms + ' ms';
+    showActivity('verified', automatic ? 'Last automatic repair verified' : 'Last repair verified',
+      prefix + 'Router setting restored and checked' + timing + ' · ' + when);
+  } else {
+    showActivity('idle', 'Last fault cleared', prefix + 'No verified repair recorded · ' + when);
+  }
+}
 
 async function post(url, body = {}) {
   const response = await fetch(url, {
@@ -139,20 +195,25 @@ function renderActive(live) {
   }
 }
 
+let lastIncidentRows;
 function renderIncidents(rows, average) {
   const holder = byId('incident-rows');
-  holder.replaceChildren();
   text('incident-total', rows.length + ' recent');
   text('recovery-average', average == null ? 'No verified recovery yet' : Math.round(average) + ' ms');
+  const signature = JSON.stringify(rows);
+  if (signature === lastIncidentRows) return;
+  const openIds = new Set(Array.from(holder.querySelectorAll('details[open]'), item => item.dataset.incidentId));
+  const focusedId = holder.contains(document.activeElement)
+    ? document.activeElement.closest('details')?.dataset.incidentId : null;
+  const fragment = document.createDocumentFragment();
+  let focusedSummary;
   if (!rows.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.colSpan = 6;
     cell.textContent = 'No incidents recorded.';
     row.append(cell);
-    holder.append(row);
-    text('latest-recovery', 'No recovery recorded yet.');
-    return;
+    fragment.append(row);
   }
   for (const incident of rows) {
     const row = document.createElement('tr');
@@ -178,7 +239,10 @@ function renderIncidents(rows, average) {
     });
     const cell = document.createElement('td');
     const details = document.createElement('details');
+    details.dataset.incidentId = String(incident.id);
+    details.open = openIds.has(details.dataset.incidentId);
     const summary = document.createElement('summary');
+    if (details.dataset.incidentId === focusedId) focusedSummary = summary;
     summary.textContent = 'View details';
     const list = document.createElement('ul');
     list.className = 'detail-list';
@@ -198,14 +262,11 @@ function renderIncidents(rows, average) {
     details.append(summary, list);
     cell.append(details);
     row.append(cell);
-    holder.append(row);
+    fragment.append(row);
   }
-  const latest = rows.find(incident => incident.action);
-  text('latest-recovery', latest
-    ? (faultNames[latest.fault_type] || title(latest.fault_type)) + ' · ' +
-      (latest.config_verified === 1 ? 'Router readback passed' : latest.config_verified === 0 ? 'Router readback failed' : 'Recovery not verified') +
-      ' · ' + formatUtc(latest.recovery_finished_at || latest.detected_at)
-    : 'No repair recorded yet. Monitoring is active.');
+  holder.replaceChildren(fragment);
+  lastIncidentRows = signature;
+  focusedSummary?.focus({preventScroll: true});
 }
 
 function renderSnapshots(rows, baselineId) {
@@ -312,8 +373,8 @@ function render(data) {
     text('overview-title', 'Approved settings are healthy');
     text('overview-description', 'The four monitored settings match the approved baseline.');
   } else if (live.configuration === 'fault') {
-    text('overview-title', 'A managed fault was detected');
-    text('overview-description', 'NetRevive found a change in an approved setting. See the active fault and recovery history.');
+    text('overview-title', 'Last router scan detected a fault');
+    text('overview-description', 'Recovery activity shows any repair recorded since that scan.');
   } else if (live.configuration === 'blocked') {
     text('overview-title', 'Configuration needs review');
     text('overview-description', 'A safety check blocked automatic repair. Review the reason below.');
@@ -344,6 +405,7 @@ function render(data) {
   renderServices(live);
   renderComparison(live);
   renderActive(live);
+  renderActivity(live, controls, incidents);
   renderIncidents(incidents, data.average_recovery_ms);
   renderSnapshots(data.snapshots || [], data.baseline_id);
   renderFaultActions(live);
@@ -357,10 +419,14 @@ function render(data) {
 }
 
 async function load() {
+  const request = ++statusRequest;
   try {
     const response = await fetch('/api/status', {cache: 'no-store'});
     if (!response.ok) throw new Error('Status request failed');
-    render(await response.json());
+    const data = await response.json();
+    if (request !== statusRequest) return;
+    pollDelay = data.controls?.automation_mode === 'automatic' ? 2000 : 5000;
+    render(data);
     if (!initialHashHandled) {
       initialHashHandled = true;
       const sectionId = location.hash.slice(1);
@@ -371,7 +437,11 @@ async function load() {
         setSection(sectionId);
       }
     }
-  } catch (error) { showMessage('Dashboard refresh failed: ' + error.message); }
+  } catch (error) {
+    if (request === statusRequest) {
+      showActivity('warning', 'Live updates interrupted', 'Reconnecting to the local dashboard automatically.');
+    }
+  }
 }
 async function refreshNow() {
   try { await post('/api/refresh'); await load(); }
@@ -466,5 +536,8 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin: '-10% 0px -65% 0px', threshold: [0, .25, .5]});
   document.querySelectorAll('.page-section').forEach(section => observer.observe(section));
 }
-load();
-setInterval(load, 5000);
+async function pollStatus() {
+  await load();
+  setTimeout(pollStatus, pollDelay);
+}
+pollStatus();

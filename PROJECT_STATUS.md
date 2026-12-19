@@ -132,3 +132,14 @@ The Windows computer-use native pipe was unavailable when checked for WinBox aut
 During the student walkthrough, dashboard incident **#13** recorded a disabled managed NAT rule at 09:57:27 UTC and automatic recovery at 09:57:30 UTC. Router readback verified the restored configuration. The student reported running the Ubuntu checks after the fault. Their console screenshot shows three successful replies each from `10.77.20.1` and `1.1.1.1`, zero packet loss, and IPv4 answers for `example.com`. This manual evidence is separate from the dashboard's client-report field. The dashboard records what it detected and repaired. The fault injection interface is not part of that incident record.
 
 Returned the live dashboard to Monitor only through its local control endpoint. Readback showed baseline #2, healthy configuration and zero active faults. **Exact next action:** use #13 and the Ubuntu console result as the rehearsal evidence. For the repeatable installation check, provision the two guests in a separate isolated lab.
+
+## Recovery activity on Overview - 2026-12-19
+
+Overview now displays live recovery activity. Headless Chrome showed automatic NAT incident #14 with verified router readback in 197 ms. During the check the router was healthy and automatic mode was enabled.
+
+## Incident details during refresh - 2026-12-19
+
+Incident details now stay open during dashboard polling and follow the same incident when new rows arrive.
+
+## Private source backup - 2026-12-19
+GitHub repository M-Rehan476/NetRevive was created with private visibility for the viva source and project history. All 46 project tests passed during backup preparation.

@@ -1,8 +1,17 @@
-# NetRevive
+# NetRevive — Automatic Network Fault Detection & Recovery
 
-Automated Network Fault Detection and Self-Healing System for a fifth semester System and Network Administration project at Air University, Islamabad.
+NetRevive is a fifth-semester System and Network Administration project at Air University, Islamabad. It monitors a MikroTik CHR virtual router, compares four settings with a saved healthy configuration, and can automatically repair an unexpected change. An Ubuntu client on the router's LAN provides an independent way to check whether the network works for a user.
 
-**Current state:** the isolated two-VM lab is running. SQLite snapshot #2 is the explicitly approved healthy baseline. The four-section localhost Flask dashboard continuously reads the real CHR. Each of the four named faults was separately induced and verified in both manual and automatic recovery tests. Incidents #5, #9 and #10 have fresh post-repair Ubuntu evidence. The latest, #10, records automatic repair of the managed NAT rule and verified Ubuntu connectivity. The running mode is `monitor_only`.
+**Example from the viva lab.** An operator disables the managed NAT rule in WinBox. NetRevive records the change. With Automatic recovery enabled, Python confirms the fault, restores that rule through RouterOS REST, and reads it back. The dashboard shows the result from SQLite. Incident #14 recorded a verified NAT repair in 197 ms, measured from the write through readback. Ubuntu gateway, internet and DNS checks are separate evidence.
+
+| Managed setting | Approved repair |
+| --- | --- |
+| DHCP server | Re-enable the lab DHCP server so clients can obtain leases. |
+| DNS offered by DHCP | Restore the approved resolver offered to clients. |
+| Source NAT | Re-enable the designated rule for outbound client traffic. |
+| Client LAN interface | Re-enable the client-facing port using the independent management connection. |
+
+**What a clone gives you.** This repository contains the Python application, frontend, SQLite schema, tests, client scripts, and lab guides. Credentials, local incident history, the approved baseline database, and VirtualBox guest disks stay on the lab machine. On a new computer, follow the [setup guide](SETUP_GUIDE.md) to build the isolated lab, configure credentials, and approve a healthy baseline. A fresh database starts in Monitor only mode.
 
 ## Verified lab
 
@@ -25,7 +34,7 @@ From **Windows PowerShell** in this project directory, after both VirtualBox VMs
 
 Open `http://127.0.0.1:5000/`. Overview reports router reachability, configuration health, and Ubuntu connectivity separately. Incidents shows detection, repairs and verification. Configurations shows the approved baseline and snapshots. Diagnostics shows router metrics and accepts Ubuntu console reports, which become stale after two minutes. See [DASHBOARD_OPERATING_GUIDE.md](DASHBOARD_OPERATING_GUIDE.md).
 
-Run the tests from a separate PowerShell window with `& '.\.venv\Scripts\python.exe' -m pytest -q`. The tests use constructed router responses and temporary SQLite databases. The live tests and operator rehearsal steps are documented in [DEMO_GUIDE.md](DEMO_GUIDE.md).
+Run the tests from a separate PowerShell window with `& '.\.venv\Scripts\python.exe' -m pytest -q tests`. The tests use constructed router responses and temporary SQLite databases. The live tests and operator rehearsal steps are documented in [DEMO_GUIDE.md](DEMO_GUIDE.md).
 
 To recreate the Python environment, run `python -m venv .venv` and `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. The local credentials belong in the ignored `.env` described by `.env.example`. A newly created router needs its interface identities, approved restore targets and baseline verified before recovery can be used. See [SETUP_GUIDE.md](SETUP_GUIDE.md).
 
